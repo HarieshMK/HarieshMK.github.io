@@ -41,20 +41,33 @@ permalink: /calculators/clhl/
     </div>
 </div>
 
-<div class="charge-row">
+<div class="charge-row basic-cost-row">
  <label for="basicCost">Basic Cost of Property (₹)</label>
- <div class="input-with-icon">
-  <input type="number" id="basicCost" min="0" step="any">
 
-  <button type="button"
-          id="resetBasicCostBtn"
-          class="basic-cost-reset"
-          title="Reset to automatic calculation"
-          style="display: none;">
-   ↻ Auto
-  </button>
+ <div class="basic-cost-controls">
+  <div class="input-with-icon">
+   <input type="number" id="basicCost" min="0" step="any">
+
+   <button type="button"
+           id="resetBasicCostBtn"
+           class="basic-cost-reset"
+           title="Restore automatic calculation using Area × Price per sq.ft"
+           aria-label="Restore automatic calculation"
+           style="display: none;">
+    <span class="auto-icon" aria-hidden="true">↻</span>
+    <span>Auto</span>
+   </button>
+  </div>
+
+  <span id="basicCostManualBadge"
+        class="manual-override-badge"
+        style="display: none;">
+   <span class="manual-status-dot"></span>
+   Manual Override
+  </span>
  </div>
 </div>
+                    
 <!-- PREMIUM TAX & LOCATION SUB-PANEL -->
                     <div class="metro-sub-panel">         
                         <!-- Metro Toggle Row -->
@@ -1350,28 +1363,151 @@ tr.row-minimized {
         width: 100%;
     }
 }
-/* BASIC PROPERTY COST MANUAL OVERRIDE */
+/* PREMIUM BASIC COST OVERRIDE CONTROLS */
+
+.basic-cost-controls {
+ display: flex;
+ flex-direction: column;
+ gap: 7px;
+ min-width: 0;
+ width: 100%;
+}
+
+.basic-cost-controls .input-with-icon {
+ display: flex !important;
+ align-items: center !important;
+ gap: 8px !important;
+ width: 100% !important;
+}
+
+/* Premium Auto Button */
 
 .basic-cost-reset {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ gap: 6px;
  flex-shrink: 0;
- padding: 8px 10px;
- border: 1px solid var(--brand-primary);
- border-radius: 8px;
- background: transparent;
+
+ height: 38px;
+ padding: 0 13px;
+
+ border: 1px solid color-mix(
+  in srgb,
+  var(--brand-primary) 35%,
+  var(--border-base)
+ );
+
+ border-radius: 9px;
+
+ background: color-mix(
+  in srgb,
+  var(--brand-primary) 7%,
+  var(--bg-container)
+ );
+
  color: var(--brand-primary);
- font-size: 0.8rem;
- font-weight: 600;
+
+ font-size: 0.82rem;
+ font-weight: 700;
+ letter-spacing: 0.2px;
+
  cursor: pointer;
  white-space: nowrap;
+
+ transition:
+  background 0.2s ease,
+  border-color 0.2s ease,
+  box-shadow 0.2s ease,
+  transform 0.2s ease;
 }
 
 .basic-cost-reset:hover {
- background: var(--bg-offset);
+ background: color-mix(
+  in srgb,
+  var(--brand-primary) 13%,
+  var(--bg-container)
+ );
+
+ border-color: var(--brand-primary);
+
+ box-shadow: 0 3px 10px
+  color-mix(in srgb, var(--brand-primary) 15%, transparent);
+
+ transform: translateY(-1px);
+}
+
+.basic-cost-reset:active {
+ transform: translateY(0);
 }
 
 .basic-cost-reset:focus-visible {
  outline: 2px solid var(--brand-primary);
- outline-offset: 2px;
+ outline-offset: 3px;
+}
+
+.auto-icon {
+ font-size: 1.25rem;
+ font-weight: 500;
+ line-height: 1;
+}
+
+/* Manual Override Badge */
+
+.manual-override-badge {
+ display: inline-flex;
+ align-items: center;
+ gap: 6px;
+
+ align-self: flex-start;
+
+ padding: 4px 9px;
+ border-radius: 6px;
+
+ background: color-mix(
+  in srgb,
+  #f59e0b 10%,
+  var(--bg-container)
+ );
+
+ border: 1px solid color-mix(
+  in srgb,
+  #f59e0b 25%,
+  var(--border-base)
+ );
+
+ color: #b45309;
+
+ font-size: 0.72rem;
+ font-weight: 600;
+ letter-spacing: 0.2px;
+}
+
+.manual-status-dot {
+ width: 6px;
+ height: 6px;
+ border-radius: 50%;
+ background: #f59e0b;
+ flex-shrink: 0;
+}
+
+@media (prefers-color-scheme: dark) {
+ .manual-override-badge {
+  color: #fbbf24;
+ }
+}
+
+/* Keep the control usable on narrow screens */
+
+@media (max-width: 480px) {
+ .basic-cost-reset {
+  padding: 0 10px;
+  font-size: 0.78rem;
+ }
+
+ .basic-cost-controls {
+  width: 100%;
+ }
 }
 
 </style>
