@@ -84,14 +84,39 @@ document.addEventListener('DOMContentLoaded', () => {
             input.addEventListener('input', updateToolbarButtonStates);
         }
     });
-    const gstRateInput = document.getElementById('gstRateInput');
-    if (gstRateInput) {
-        gstRateInput.addEventListener('input', () => {
-            gstRateInput.dataset.manual = 'true';
-            calculateTotalPropertyCost();
-            runCalculation();
-        });
-    }
+const gstRateInput = document.getElementById('gstRateInput');
+const resetGSTBtn = document.getElementById('resetGSTBtn');
+
+if (gstRateInput) {
+ gstRateInput.addEventListener('input', () => {
+  gstRateInput.dataset.manual = 'true';
+
+  updateGSTOverrideUI();
+  calculateTotalPropertyCost();
+  runCalculation();
+ });
+}
+
+if (resetGSTBtn) {
+ resetGSTBtn.addEventListener('click', () => {
+  if (!gstRateInput) return;
+
+  gstRateInput.dataset.manual = 'false';
+
+  updateGSTRateAuto();
+  calculateTotalPropertyCost();
+  runCalculation();
+ });
+}
+
+const carpetAreaInput = document.getElementById('carpetArea');
+
+if (carpetAreaInput) {
+ carpetAreaInput.addEventListener('input', () => {
+  calculateTotalPropertyCost();
+  runCalculation();
+ });
+}
 
     updateToolbarButtonStates();
 
@@ -241,8 +266,14 @@ if (clearRangeBtn) {
     }
     
 if (typeof handleMoratoriumUI === 'function') handleMoratoriumUI();
+    
 updateBasicCostOverrideUI();
-if (typeof loadCalculatorDataFromSupabase === 'function') loadCalculatorDataFromSupabase();
+updateGSTOverrideUI();
+calculateTotalPropertyCost();
+
+if (typeof loadCalculatorDataFromSupabase === 'function') {
+ loadCalculatorDataFromSupabase();
+}
 
     document.addEventListener('click', (e) => {
         if (!e.target.matches('.btn-dots')) {
@@ -306,43 +337,71 @@ if (typeof loadCalculatorDataFromSupabase === 'function') loadCalculatorDataFrom
 });
 // Cleaned up updateGSTRateAuto function
 function updateGSTRateAuto() {
-    const gstRateInput = document.getElementById('gstRateInput');
-    if (!gstRateInput) return;
-    if (gstRateInput.dataset.manual === 'true') return;
+ const gstInput = document.getElementById('gstRateInput');
+ if (!gstInput) return;
 
-    const carpetAreaSqFt = parseFloat(document.getElementById('carpetArea')?.value) || 0;
-    const carpetAreaSqMeters = carpetAreaSqFt / 10.764; // Convert sq ft to sq meters
-    const basic = parseFloat(document.getElementById('basicCost')?.value) || 0;
-    
-    let extraChargesTotal = 0;
-    document.querySelectorAll('.charge-row').forEach(row => {
-        const amountInput = row.querySelector('.charge-amount');
-        if (amountInput) {
-            extraChargesTotal += parseFloat(amountInput.value) || 0;
-        }
-    });
-    
-    const totalPropertyValue = basic + extraChargesTotal;
-    const AFFORDABLE_AREA_LIMIT_SQM = 60; // 60 square meters
-    const AFFORDABLE_VALUE_LIMIT = 4500000;
+ // Preserve user-entered GST rates.
+ if (gstInput.dataset.manual === 'true') {
+  updateGSTOverrideUI();
+  return;
+ }
 
-    if (carpetAreaSqMeters > 0 && carpetAreaSqMeters <= AFFORDABLE_AREA_LIMIT_SQM && totalPropertyValue > 0 && totalPropertyValue <= AFFORDABLE_VALUE_LIMIT) {
-        gstRateInput.value = 1; 
-    } else {
-        gstRateInput.value = 5; 
-    }
+ const carpetAreaSqFt =
+  parseFloat(document.getElementById('carpetArea')?.value) || 0;
+
+ const carpetAreaSqM = carpetAreaSqFt / 10.7639104167;
+
+ const basicCost =
+  parseFloat(document.getElementById('basicCost')?.value) || 0;
+
+ const isMetro =
+  document.getElementById('isMetroToggle')?.checked || false;
+
+ const areaLimit = isMetro ? 60 : 90;
+ const valueLimit = 4500000;
+
+ const isAffordable =
+  carpetAreaSqM > 0 &&
+  carpetAreaSqM <= areaLimit &&
+  basicCost > 0 &&
+  basicCost <= valueLimit;
+
+ gstInput.value = isAffordable ? 1 : 5;
+
+ updateGSTOverrideUI();
 }
 
 // ---> STANDALONE GLOBAL FUNCTION <---
 function updateDefaultGST() {
-    const isMetro = document.getElementById('isMetroToggle')?.checked;
-    const gstInput = document.getElementById('gstRateInput');
-    if (!gstInput) return;
-    
-    gstInput.value = isMetro ? 5.0 : 1.0;
-    gstInput.dataset.manual = 'true';
-    calculateTotalPropertyCost();
-    runCalculation();
+ const gstInput = document.getElementById('gstRateInput');
+
+ if (gstInput && gstInput.dataset.manual !== 'true') {
+  updateGSTRateAuto();
+ }
+
+ calculateTotalPropertyCost();
+ runCalculation();
+}
+function updateGSTOverrideUI() {
+ const gstInput = document.getElementById('gstRateInput');
+ const resetBtn = document.getElementById('resetGSTBtn');
+ const badge = document.getElementById('gstManualBadge');
+
+ if (!gstInput) return;
+
+ const isManual = gstInput.dataset.manual === 'true';
+
+ if (resetBtn) {
+  resetBtn.style.display = isManual ? 'inline-flex' : 'none';
+ }
+
+ if (badge) {
+  badge.style.display = isManual ? 'inline-flex' : 'none';
+ }
+
+ gstInput.title = isManual
+  ? 'Custom GST rate entered by user'
+  : 'Automatically suggested GST rate';
 }
 
 function auditLoanMath(scheduleData, initialLoanAmount, annualInterestRate) {
@@ -381,61 +440,61 @@ function auditLoanMath(scheduleData, initialLoanAmount, annualInterestRate) {
 }
 
 function getTotalPropertyCostValue() {
-    updateGSTRateAuto(); 
-    
-    const basicCost = document.getElementById('basicCost');
-    const gstRateInput = document.getElementById('gstRateInput');
-    
-    let extraChargesTotal = 0;
-    document.querySelectorAll('.charge-row').forEach(row => {
-        const amountInput = row.querySelector('.charge-amount');
-        if (amountInput) {
-            extraChargesTotal += parseFloat(amountInput.value) || 0;
-        }
-    });
-    
-    const basic = parseFloat(basicCost?.value) || 0;
-    const finalBasic = basic + extraChargesTotal;
-    
-    const gstRate = gstRateInput ? (parseFloat(gstRateInput.value) || 0) / 100 : 0.05;
-    const gstAmount = finalBasic * gstRate;
-    
-    return finalBasic + gstAmount;
+ updateGSTRateAuto();
+
+ const basic =
+  parseFloat(document.getElementById('basicCost')?.value) || 0;
+
+ const gstRate =
+  parseFloat(document.getElementById('gstRateInput')?.value) || 0;
+
+ let extraChargesTotal = 0;
+
+ document.querySelectorAll('#extraChargesContainer .charge-row')
+  .forEach(row => {
+   extraChargesTotal +=
+    parseFloat(row.querySelector('.charge-amount')?.value) || 0;
+  });
+
+ const gstAmount = basic * gstRate / 100;
+
+ return basic + gstAmount + extraChargesTotal;
 }
 
 function calculateTotalPropertyCost() {
-    if (typeof updateGSTRateAuto === 'function') {
-        updateGSTRateAuto(); 
-    }
-    
-    const basicCostInput = document.getElementById('basicCost');
-    const propertyCostInput = document.getElementById('totalPropertyCost');
-    const gstRateInput = document.getElementById('gstRateInput');
-    
-    const basic = parseFloat(basicCostInput?.value) || 0;
-    
-    // Sum all extra charge amounts directly
-    let extraChargesTotal = 0;
-    document.querySelectorAll('.charge-row').forEach(row => {
-        const amountInput = row.querySelector('.charge-amount');
-        if (amountInput) {
-            extraChargesTotal += parseFloat(amountInput.value) || 0;
-        }
-    });
-    
-    const finalBasic = basic + extraChargesTotal;
-    const gstRate = gstRateInput ? (parseFloat(gstRateInput.value) || 0) / 100 : 0.01;
-    const gstAmount = finalBasic * gstRate;
-    const totalWithGST = finalBasic + gstAmount;
+ updateGSTRateAuto();
 
-    if (propertyCostInput) {
-        propertyCostInput.value = `₹ ${Math.round(totalWithGST).toLocaleString('en-IN')}`;
-        propertyCostInput.classList.remove('pop-animation');
-        void propertyCostInput.offsetWidth; 
-        propertyCostInput.classList.add('pop-animation');
-        setTimeout(() => propertyCostInput.classList.remove('pop-animation'), 300);
-    }
-    return totalWithGST;
+ const basic =
+  parseFloat(document.getElementById('basicCost')?.value) || 0;
+
+ const gstRate =
+  parseFloat(document.getElementById('gstRateInput')?.value) || 0;
+
+ let extraChargesTotal = 0;
+
+ document.querySelectorAll('#extraChargesContainer .charge-row')
+  .forEach(row => {
+   extraChargesTotal +=
+    parseFloat(row.querySelector('.charge-amount')?.value) || 0;
+  });
+
+ const gstAmount = basic * gstRate / 100;
+ const totalCost = basic + gstAmount + extraChargesTotal;
+
+ const gstDisplay = document.getElementById('gstAmountDisplay');
+ const totalDisplay = document.getElementById('totalPropertyCost');
+
+ if (gstDisplay) {
+  gstDisplay.value =
+   `₹ ${Math.round(gstAmount).toLocaleString('en-IN')}`;
+ }
+
+ if (totalDisplay) {
+  totalDisplay.value =
+   `₹ ${Math.round(totalCost).toLocaleString('en-IN')}`;
+ }
+
+ return totalCost;
 }
 
 function updateBasicCost() {
@@ -1525,7 +1584,8 @@ async function saveCalculatorDataToSupabase() {
         emi_start_date: document.getElementById('emiStartDate')?.value || null,
         moro_type: document.querySelector('input[name="moroType"]:checked')?.value || '18',
         custom_moro_months: parseInt(document.getElementById('customMoroMonths')?.value) || null,
-        gst_rate: parseFloat(document.getElementById('gstRateInput')?.value) || 5,
+        gst_rate: parseFloat(document.getElementById('gstRateInput')?.value) || 0,
+        gst_manual_override: document.getElementById('gstRateInput')?.dataset.manual === 'true',
         is_metro: document.getElementById('isMetroToggle')?.checked || false,
         reduction_type: document.querySelector('input[name="partPaymentStrategy"]:checked')?.value || 'tenure',
         updated_at: new Date().toISOString()
@@ -1787,11 +1847,15 @@ if (basicCostInput) {
         metroToggle.checked = profile.is_metro;
     }
 
-    // Lock manual flag if loaded from DB
-    const gstRateInput = document.getElementById('gstRateInput');
-    if (gstRateInput && profile.gst_rate !== null && profile.gst_rate !== undefined) {
-        gstRateInput.dataset.manual = 'true';
-    }
+    // Restore GST override status
+const gstRateInput = document.getElementById('gstRateInput');
+
+if (gstRateInput) {
+ gstRateInput.dataset.manual =
+  profile.gst_manual_override === true ? 'true' : 'false';
+
+ updateGSTOverrideUI();
+}
 
     if (profile.moro_type) {
         const radio = document.querySelector(`input[name="moroType"][value="${profile.moro_type}"]`);
