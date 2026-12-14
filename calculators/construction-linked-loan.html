@@ -62,35 +62,91 @@ permalink: /calculators/clhl/
   <span id="basicCostManualBadge"
         class="manual-override-badge"
         style="display: none;">
-   <span class="manual-status-dot"></span>
-   Manual Override
+   <span class="manual-status-dot"></span> Manually changed
   </span>
  </div>
 </div>
                     
-<!-- PREMIUM TAX & LOCATION SUB-PANEL -->
-                    <div class="metro-sub-panel">         
-                        <!-- Metro Toggle Row -->
-                        <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <span style="font-size: 0.88rem; color: var(--text-primary, #e2e8f0); font-weight: 500;">Metro City Property?</span>
-                            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none;">
-                                <input type="checkbox" id="isMetroToggle" onchange="updateDefaultGST()" style="width: 16px; height: 16px; accent-color: #6366f1; cursor: pointer;">
-                                <span style="font-size: 0.8rem; color: var(--text-secondary, #94a3b8);">Yes</span>
-                            </label>
-                        </div>
-                        
-                        <!-- Subtle Divider -->
-                        <div style="height: 1px; background: rgba(255, 255, 255, 0.05); width: 100%;"></div>
+<!-- PROPERTY GST PANEL -->
+<div class="metro-sub-panel">
 
-                        <!-- GST Rate Input Row -->
-                        <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <div style="display: flex; flex-direction: column; gap: 2px; max-width: 65%;">
-                                <label for="gstRateInput" style="font-size: 0.88rem; color: var(--text-primary, #e2e8f0); font-weight: 500;">GST Rate (%)</label>
-                                <span style="font-size: 0.72rem; color: #64748b; font-style: italic; line-height: 1.2;">Auto-calculated based on area & value (editable)</span>
-                            </div>
-                            <input type="number" id="gstRateInput" step="0.1" value="5.0" style="width: 85px; padding: 6px 10px; background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 6px; color: #fff; text-align: right; font-size: 0.95rem; font-weight: 600;">
-                        </div>
-                    </div>
+  <!-- Metro City -->
+  <div>
+    <label for="isMetroToggle">
+      Metro City Property?
+    </label>
+
+    <label class="gst-toggle-label">
+      <input
+        type="checkbox"
+        id="isMetroToggle"
+        onchange="updateDefaultGST()">
+      <span>Yes</span>
+    </label>
+  </div>
+
+  <div class="gst-panel-divider"></div>
+
+  <!-- GST Rate -->
+  <div>
+    <div class="gst-field-description">
+      <label for="gstRateInput">GST Rate (%)</label>
+      <small>
+        Suggested based on carpet area, property value and location.
+        Editable as per builder invoice.
+      </small>
+    </div>
+
+    <div class="gst-rate-controls">
+      <input
+        type="number"
+        id="gstRateInput"
+        min="0"
+        max="100"
+        step="0.01"
+        value="5">
+
+      <button
+        type="button"
+        id="resetGSTBtn"
+        class="basic-cost-reset"
+        title="Restore automatically suggested GST rate"
+        aria-label="Restore automatic GST rate"
+        style="display:none;">
+        <span class="auto-icon" aria-hidden="true">↻</span>
+        <span>Auto</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Custom GST Indicator -->
+  <div id="gstManualBadge"
+       class="manual-override-badge"
+       style="display:none;">
+    <span class="manual-status-dot"></span>
+    Custom Rate
+  </div>
+
+  <div class="gst-panel-divider"></div>
+
+  <!-- GST Amount -->
+  <div>
+    <label for="gstAmountDisplay">GST Amount (₹)</label>
+
+    <input
+      type="text"
+      id="gstAmountDisplay"
+      value="₹ 0"
+      readonly
+      aria-label="Calculated GST amount">
+  </div>
+
+  <p class="gst-disclaimer">
+    Estimated GST for an under-construction residential property.
+    Confirm the applicable rate and taxable value with your builder.
+  </p>
+
+</div>
                     
                     <!-- Total Property Cost Row -->
                     <div class="charge-row total-cost-row">
@@ -1507,6 +1563,77 @@ tr.row-minimized {
 
  .basic-cost-controls {
   width: 100%;
+ }
+}
+    /* GST PANEL ENHANCEMENTS */
+
+.gst-toggle-label {
+ display: inline-flex;
+ align-items: center;
+ gap: 8px;
+ cursor: pointer;
+ font-size: 0.85rem;
+ color: var(--text-secondary);
+}
+
+.gst-panel-divider {
+ width: 100%;
+ height: 1px;
+ background: var(--border-base);
+}
+
+.gst-field-description {
+ display: flex;
+ flex-direction: column;
+ gap: 4px;
+ max-width: 65%;
+}
+
+.gst-field-description small {
+ font-size: 0.73rem;
+ line-height: 1.4;
+ color: var(--text-muted);
+}
+
+.gst-rate-controls {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+}
+
+.gst-rate-controls input {
+ width: 85px !important;
+ max-width: 85px !important;
+ text-align: right;
+}
+
+#gstAmountDisplay {
+ width: 140px !important;
+ max-width: 140px !important;
+ text-align: right;
+ font-weight: 700;
+}
+
+.gst-disclaimer {
+ margin: 0;
+ font-size: 0.73rem;
+ line-height: 1.5;
+ color: var(--text-muted);
+ font-style: italic;
+}
+
+#gstManualBadge {
+ align-self: flex-end;
+}
+
+@media (max-width: 480px) {
+ .gst-field-description {
+  max-width: 55%;
+ }
+
+ .gst-rate-controls {
+  flex-wrap: wrap;
+  justify-content: flex-end;
  }
 }
 
