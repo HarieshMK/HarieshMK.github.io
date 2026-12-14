@@ -70,6 +70,10 @@ permalink: /calculators/clhl/
 <!-- PROPERTY GST PANEL -->
 <div class="metro-sub-panel">
 
+ <div class="gst-section-heading">
+  <span>🧾 Property GST</span>
+ </div>
+
   <!-- Metro City -->
   <div>
     <label for="isMetroToggle">
@@ -1590,9 +1594,11 @@ tr.row-minimized {
 }
 
 .gst-field-description small {
- font-size: 0.73rem;
- line-height: 1.4;
- color: var(--text-muted);
+ font-size: 0.73rem !important;
+ font-weight: 400 !important;
+ line-height: 1.4 !important;
+ color: var(--text-muted) !important;
+ font-style: normal !important;
 }
 
 .gst-rate-controls {
@@ -1615,15 +1621,32 @@ tr.row-minimized {
 }
 
 .gst-disclaimer {
- margin: 0;
- font-size: 0.73rem;
- line-height: 1.5;
- color: var(--text-muted);
- font-style: italic;
+ margin: 0 !important;
+ padding: 0 !important;
+ font-size: 0.73rem !important;
+ font-weight: 400 !important;
+ line-height: 1.4 !important;
+ color: var(--text-muted) !important;
+ font-style: normal !important;
 }
 
 #gstManualBadge {
  align-self: flex-end;
+}
+    .gst-section-heading {
+ display: flex !important;
+ justify-content: flex-start !important;
+ align-items: center !important;
+ padding-bottom: 10px;
+ border-bottom: 1px solid var(--border-base);
+ margin-bottom: 4px;
+}
+
+.gst-section-heading span {
+ font-size: 0.85rem;
+ font-weight: 700;
+ color: var(--text-primary);
+ letter-spacing: 0.2px;
 }
 
 @media (max-width: 480px) {
