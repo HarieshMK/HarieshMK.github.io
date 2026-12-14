@@ -106,35 +106,33 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    const propertyPriceMethod = document.getElementById('propertyPriceMethod');
+    const resetBasicCostBtn = document.getElementById('resetBasicCostBtn');
 
+// Recalculate when area or rate changes, unless manually overridden.
 if (superArea && pricePerSqft) {
  [superArea, pricePerSqft].forEach(el => {
   el.addEventListener('input', updateBasicCost);
  });
 }
 
-if (propertyPriceMethod) {
- propertyPriceMethod.addEventListener('change', () => {
-  updatePropertyPriceMethod();
+// Detect manual Basic Cost entry.
+if (basicCost) {
+ basicCost.addEventListener('input', () => {
+  basicCost.dataset.manual = 'true';
+
+  updateBasicCostOverrideUI();
+  calculateTotalPropertyCost();
+  runCalculation();
  });
 }
 
-if (basicCost) {
- basicCost.addEventListener('input', () => {
-  if (propertyPriceMethod?.value !== 'manual') return;
+// Restore automatic calculation when requested.
+if (resetBasicCostBtn) {
+ resetBasicCostBtn.addEventListener('click', () => {
+  basicCost.dataset.manual = 'false';
 
-  const area = parseFloat(superArea?.value) || 0;
-  const cost = parseFloat(basicCost.value) || 0;
-
-  if (area > 0) {
-   pricePerSqft.value = Math.round((cost / area) * 100) / 100;
-  } else {
-   pricePerSqft.value = '';
-  }
-
-  calculateTotalPropertyCost();
-  runCalculation();
+  updateBasicCostOverrideUI();
+  updateBasicCost();
  });
 }
     
@@ -243,7 +241,7 @@ if (clearRangeBtn) {
     }
     
 if (typeof handleMoratoriumUI === 'function') handleMoratoriumUI();
-updatePropertyPriceMethod();
+updateBasicCostOverrideUI();
 if (typeof loadCalculatorDataFromSupabase === 'function') loadCalculatorDataFromSupabase();
 
     document.addEventListener('click', (e) => {
@@ -444,54 +442,37 @@ function updateBasicCost() {
  const superArea = document.getElementById('superArea');
  const pricePerSqft = document.getElementById('pricePerSqft');
  const basicCost = document.getElementById('basicCost');
- const method = document.getElementById('propertyPriceMethod')?.value || 'auto';
 
  if (!superArea || !pricePerSqft || !basicCost) return;
 
- const area = parseFloat(superArea.value) || 0;
+ const isManual = basicCost.dataset.manual === 'true';
 
- if (method === 'auto') {
+ if (!isManual) {
+  const area = parseFloat(superArea.value) || 0;
   const rate = parseFloat(pricePerSqft.value) || 0;
-  basicCost.value = Math.round(area * rate * 100) / 100;
- } else {
-  const cost = parseFloat(basicCost.value) || 0;
 
-  if (area > 0) {
-   pricePerSqft.value = Math.round((cost / area) * 100) / 100;
-  } else {
-   pricePerSqft.value = '';
-  }
+  basicCost.value = Math.round(area * rate * 100) / 100;
  }
 
+ updateBasicCostOverrideUI();
  updateGSTRateAuto();
  calculateTotalPropertyCost();
  runCalculation();
 }
 
-function updatePropertyPriceMethod() {
- const method = document.getElementById('propertyPriceMethod')?.value || 'auto';
+function updateBasicCostOverrideUI() {
  const basicCost = document.getElementById('basicCost');
- const pricePerSqft = document.getElementById('pricePerSqft');
- const basicCostIcon = document.getElementById('basicCostIcon');
+ const resetBtn = document.getElementById('resetBasicCostBtn');
 
- if (!basicCost || !pricePerSqft) return;
+ if (!basicCost || !resetBtn) return;
 
- const isManual = method === 'manual';
+ const isManual = basicCost.dataset.manual === 'true';
 
- basicCost.readOnly = !isManual;
- pricePerSqft.readOnly = isManual;
+ resetBtn.style.display = isManual ? 'inline-flex' : 'none';
 
- if (basicCostIcon) {
-  basicCostIcon.textContent = isManual ? '✏️' : '🔒';
- }
-
- const rateIcon = pricePerSqft.closest('.input-with-icon')?.querySelector('.row-icon');
-
- if (rateIcon) {
-  rateIcon.textContent = isManual ? '🔒' : '✏️';
- }
-
- updateBasicCost();
+ basicCost.title = isManual
+  ? 'Manual value: automatic calculation is disabled'
+  : 'Automatically calculated from area and price per sq.ft';
 }
 
 // --- CACHE STATE FOR REDUCE TENURE & CALCULATION ---
@@ -1530,7 +1511,8 @@ async function saveCalculatorDataToSupabase() {
     const profilePayload = {
         user_id: user.id,
         profile_name: 'My Property Loan',
-        property_price_method: document.getElementById('propertyPriceMethod')?.value || 'auto',
+        property_price_method: document.getElementById('basicCost')?.dataset.manual === 'true'  ? 'manual': 'auto',
+        basic_cost: parseFloat(document.getElementById('basicCost')?.value) || null,
         super_area: parseFloat(document.getElementById('superArea')?.value) || null,
         carpet_area:parseFloat(document.getElementById('carpetArea')?.value) || null,
         price_per_sqft: parseFloat(document.getElementById('pricePerSqft')?.value) || null,
@@ -1770,7 +1752,22 @@ async function loadCalculatorDataFromSupabase() {
         if (el && val !== null && val !== undefined) el.value = val;
     };
 
-    setValue('propertyPriceMethod', profile.property_price_method || 'auto');
+const basicCostInput = document.getElementById('basicCost');
+
+if (basicCostInput) {
+ const hasSavedManualCost =
+  profile.property_price_method === 'manual' &&
+  profile.basic_cost !== null &&
+  profile.basic_cost !== undefined;
+
+ basicCostInput.dataset.manual = hasSavedManualCost
+  ? 'true'
+  : 'false';
+
+ if (hasSavedManualCost) {
+  basicCostInput.value = profile.basic_cost;
+ }
+}
     setValue('superArea', profile.super_area);
     setValue('carpetArea', profile.carpet_area);
     setValue('pricePerSqft', profile.price_per_sqft);
@@ -1883,8 +1880,7 @@ async function loadCalculatorDataFromSupabase() {
         }
     }
 
-updatePropertyPriceMethod();
-calculateTotalPropertyCost();
+updateBasicCost();
     
     document
         .querySelectorAll('#milestoneBody .milestone-pct')
