@@ -463,13 +463,15 @@ function updateBasicCost() {
 function updateBasicCostOverrideUI() {
  const basicCost = document.getElementById('basicCost');
  const resetBtn = document.getElementById('resetBasicCostBtn');
+ const manualBadge = document.getElementById('basicCostManualBadge');
 
  if (!basicCost || !resetBtn) return;
 
  const isManual = basicCost.dataset.manual === 'true';
-
  resetBtn.style.display = isManual ? 'inline-flex' : 'none';
-
+ if (manualBadge) {
+  manualBadge.style.display = isManual ? 'inline-flex' : 'none';
+ }
  basicCost.title = isManual
   ? 'Manual value: automatic calculation is disabled'
   : 'Automatically calculated from area and price per sq.ft';
