@@ -191,13 +191,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const container = document.getElementById('extraChargesContainer');
 
     if (addChargeBtn && container) {
-        addChargeBtn.addEventListener('click', () => {
-            const newRow = createRow('', '', false);
-            container.appendChild(newRow);
-            calculateTotalPropertyCost();
-            runCalculation();
-        });
-    }
+    addChargeBtn.addEventListener('click', () => {
+        const newRow = createRow('', '', false);
+        container.appendChild(newRow);
+
+        updateExtraChargesSummary();
+
+        newRow.querySelector('.extra-charge-expand-btn')?.click();
+        newRow.querySelector('.charge-name')?.focus();
+
+        calculateTotalPropertyCost();
+        runCalculation();
+    });
+}
 
     // --- HOOK RANGE TOOLBAR BUTTONS ---
     const applyRangeBtn = document.getElementById('applyRangeBtn');
@@ -531,6 +537,7 @@ function getTotalPropertyCostValue() {
 
 function calculateTotalPropertyCost() {
     updateGSTRateAuto();
+    refreshExtraChargeDisplays();
 
     const basic =
         parseFloat(document.getElementById('basicCost')?.value) || 0;
@@ -706,24 +713,28 @@ function createRow(
     row.className = 'extra-charge-card';
 
     row.innerHTML = `
-        <!-- FIRST ROW -->
         <div class="extra-charge-primary-row">
-            <input
-                type="text"
+            <input type="text"
                 class="charge-name"
-                placeholder="e.g. Clubhouse, Parking..."
+                placeholder="Charge name"
                 aria-label="Extra charge name">
 
-            <input
-                type="number"
+            <input type="number"
                 class="charge-amount"
                 min="0"
                 step="any"
                 placeholder="Amount (₹)"
                 aria-label="Extra charge amount">
 
-            <button
-                type="button"
+            <button type="button"
+                class="extra-charge-expand-btn"
+                aria-label="Expand charge details"
+                aria-expanded="false"
+                title="Show GST and financing details">
+                <span class="extra-charge-chevron" aria-hidden="true">▼</span>
+            </button>
+
+            <button type="button"
                 class="btn-delete"
                 title="Delete charge"
                 aria-label="Delete charge">
@@ -731,9 +742,12 @@ function createRow(
             </button>
         </div>
 
-        <!-- SECOND ROW -->
-        <div class="extra-charge-secondary-row">
+        <div class="extra-charge-compact-info">
+            <span class="extra-charge-final-amount">₹ 0</span>
+            <span class="extra-charge-financing-status">Part of Loan</span>
+        </div>
 
+        <div class="extra-charge-secondary-row" hidden>
             <div class="extra-charge-field">
                 <label>GST Treatment</label>
 
@@ -743,8 +757,7 @@ function createRow(
                     <option value="custom">Custom Rate</option>
                 </select>
 
-                <input
-                    type="number"
+                <input type="number"
                     class="extra-charge-custom-gst"
                     min="0"
                     max="100"
@@ -762,12 +775,6 @@ function createRow(
                     <span>Part of Loan</span>
                 </label>
             </div>
-
-            <div class="extra-charge-field extra-charge-final-field">
-                <span class="field-label">Final Amount</span>
-                <div class="extra-charge-final-amount">₹ 0</div>
-            </div>
-
         </div>
     `;
 
@@ -777,21 +784,49 @@ function createRow(
     const customGstInput = row.querySelector('.extra-charge-custom-gst');
     const loanCheckbox = row.querySelector('.charge-part-of-loan');
     const finalAmountDisplay = row.querySelector('.extra-charge-final-amount');
+    const financingStatus = row.querySelector('.extra-charge-financing-status');
+    const expandBtn = row.querySelector('.extra-charge-expand-btn');
+    const expandedSection = row.querySelector('.extra-charge-secondary-row');
     const deleteBtn = row.querySelector('.btn-delete');
 
-    // Restore existing values.
     nameInput.value = name;
     amountInput.value = amount;
     gstSelect.value = gstTreatment;
     customGstInput.value = customGstRate;
     loanCheckbox.checked = isPartOfLoan;
 
+    function setExpanded(expanded) {
+        expandedSection.hidden = !expanded;
+        row.classList.toggle('is-expanded', expanded);
+        expandBtn.setAttribute('aria-expanded', String(expanded));
+        expandBtn.setAttribute(
+            'aria-label',
+            expanded ? 'Collapse charge details' : 'Expand charge details'
+        );
+        expandBtn.title = expanded
+            ? 'Hide GST and financing details'
+            : 'Show GST and financing details';
+    }
+
+    expandBtn.addEventListener('click', () => {
+        const shouldExpand = !row.classList.contains('is-expanded');
+
+        document.querySelectorAll(
+            '#extraChargesContainer .extra-charge-card.is-expanded'
+        ).forEach(otherRow => {
+            if (otherRow !== row) {
+                otherRow.querySelector('.extra-charge-expand-btn')?.click();
+            }
+        });
+
+        setExpanded(shouldExpand);
+    });
+
     function updateChargeUI() {
         const isCustom = gstSelect.value === 'custom';
-
         customGstInput.style.display = isCustom ? 'block' : 'none';
 
-        const baseAmount = parseFloat(amountInput.value) || 0;
+        const baseAmount = Math.max(0, parseFloat(amountInput.value) || 0);
         const propertyGstRate =
             parseFloat(document.getElementById('gstRateInput')?.value) || 0;
 
@@ -800,37 +835,98 @@ function createRow(
         if (gstSelect.value === 'same') {
             rate = propertyGstRate;
         } else if (gstSelect.value === 'custom') {
-            rate = parseFloat(customGstInput.value) || 0;
+            rate = Math.max(0, Math.min(100, parseFloat(customGstInput.value) || 0));
         }
 
         const finalAmount = baseAmount * (1 + rate / 100);
 
         finalAmountDisplay.textContent =
             `₹ ${Math.round(finalAmount).toLocaleString('en-IN')}`;
+
+        financingStatus.textContent =
+            loanCheckbox.checked ? 'Part of Loan' : 'Self-funded';
+
+        updateExtraChargesSummary();
     }
 
-    // Update the card display when its inputs change.
     [amountInput, gstSelect, customGstInput, loanCheckbox].forEach(input => {
         input.addEventListener('input', updateChargeUI);
         input.addEventListener('change', updateChargeUI);
     });
 
-    // Keep existing property-cost recalculation behavior for now.
     amountInput.addEventListener('input', () => {
         calculateTotalPropertyCost();
         runCalculation();
     });
 
-    // Delete card.
     deleteBtn.addEventListener('click', () => {
         row.remove();
+        updateExtraChargesSummary();
         calculateTotalPropertyCost();
         runCalculation();
     });
 
+    row.refreshChargeUI = updateChargeUI;
+
+    setExpanded(false);
     updateChargeUI();
 
     return row;
+}
+
+function updateExtraChargesSummary() {
+    let baseTotal = 0;
+    let gstTotal = 0;
+
+    document.querySelectorAll(
+        '#extraChargesContainer .extra-charge-card'
+    ).forEach(row => {
+        const amount = Math.max(
+            0,
+            parseFloat(row.querySelector('.charge-amount')?.value) || 0
+        );
+
+        const treatment =
+            row.querySelector('.extra-charge-gst-select')?.value;
+
+        let rate = 0;
+
+        if (treatment === 'same') {
+            rate = parseFloat(
+                document.getElementById('gstRateInput')?.value
+            ) || 0;
+        } else if (treatment === 'custom') {
+            rate = parseFloat(
+                row.querySelector('.extra-charge-custom-gst')?.value
+            ) || 0;
+        }
+
+        rate = Math.max(0, Math.min(100, rate));
+
+        baseTotal += amount;
+        gstTotal += amount * rate / 100;
+    });
+
+    const grandTotal = baseTotal + gstTotal;
+
+    const formatCurrency = value =>
+        `₹ ${Math.round(value).toLocaleString('en-IN')}`;
+
+    const baseDisplay = document.getElementById('extraChargesBaseTotal');
+    const gstDisplay = document.getElementById('extraChargesGSTTotal');
+    const grandDisplay = document.getElementById('extraChargesGrandTotal');
+
+    if (baseDisplay) baseDisplay.textContent = formatCurrency(baseTotal);
+    if (gstDisplay) gstDisplay.textContent = formatCurrency(gstTotal);
+    if (grandDisplay) grandDisplay.textContent = formatCurrency(grandTotal);
+}
+
+function refreshExtraChargeDisplays() {
+    document.querySelectorAll(
+        '#extraChargesContainer .extra-charge-card'
+    ).forEach(row => row.refreshChargeUI?.());
+
+    updateExtraChargesSummary();
 }
 
 function createMilestoneRow(name = '', date = '', pct = '', loanAmt = '', isPartOfLoan = true) {
@@ -2160,7 +2256,7 @@ if (gstRateInput) {
             });
         }
     }
-
+refreshExtraChargeDisplays();
     // 2. Load Milestones
     const {
         data: milestones,
