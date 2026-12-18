@@ -518,7 +518,7 @@ function getTotalPropertyCostValue() {
 
     let extraChargesTotal = 0;
 
-    document.querySelectorAll('#extraChargesContainer .charge-row')
+    document.querySelectorAll('#extraChargesContainer .extra-charge-card')
         .forEach(row => {
             extraChargesTotal +=
                 parseFloat(row.querySelector('.charge-amount')?.value) || 0;
@@ -540,7 +540,7 @@ function calculateTotalPropertyCost() {
 
     let extraChargesTotal = 0;
 
-    document.querySelectorAll('#extraChargesContainer .charge-row')
+    document.querySelectorAll('#extraChargesContainer .extra-charge-card')
         .forEach(row => {
             extraChargesTotal +=
                 parseFloat(row.querySelector('.charge-amount')?.value) || 0;
@@ -694,27 +694,142 @@ function handleClearRange() {
     if (typeof runCalculation === 'function') runCalculation();
 }
 
-function createRow(name = '', amount = '', isDefault = false) {
+function createRow(
+    name = '',
+    amount = '',
+    isDefault = false,
+    gstTreatment = 'same',
+    customGstRate = '',
+    isPartOfLoan = true
+) {
     const row = document.createElement('div');
-    row.className = 'charge-row';
+    row.className = 'extra-charge-card';
+
     row.innerHTML = `
-        <input type="text" value="${name}" class="charge-name" placeholder="e.g. Clubhouse, Parking...">
-        <input type="number" value="${amount}" class="charge-amount" placeholder="Amount (₹)">
-        <div class="action-col">${isDefault ? '🔒' : '<button type="button" class="btn-delete"><i class="fas fa-trash"></i></button>'}</div>
+        <!-- FIRST ROW -->
+        <div class="extra-charge-primary-row">
+            <input
+                type="text"
+                class="charge-name"
+                placeholder="e.g. Clubhouse, Parking..."
+                aria-label="Extra charge name">
+
+            <input
+                type="number"
+                class="charge-amount"
+                min="0"
+                step="any"
+                placeholder="Amount (₹)"
+                aria-label="Extra charge amount">
+
+            <button
+                type="button"
+                class="btn-delete"
+                title="Delete charge"
+                aria-label="Delete charge">
+                <i class="fas fa-trash"></i>
+            </button>
+        </div>
+
+        <!-- SECOND ROW -->
+        <div class="extra-charge-secondary-row">
+
+            <div class="extra-charge-field">
+                <label>GST Treatment</label>
+
+                <select class="extra-charge-gst-select">
+                    <option value="same">Same as Property</option>
+                    <option value="none">No Additional GST</option>
+                    <option value="custom">Custom Rate</option>
+                </select>
+
+                <input
+                    type="number"
+                    class="extra-charge-custom-gst"
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    placeholder="GST %"
+                    aria-label="Custom GST percentage"
+                    style="display:none;">
+            </div>
+
+            <div class="extra-charge-field">
+                <span class="field-label">Financing</span>
+
+                <label class="extra-charge-loan-option">
+                    <input type="checkbox" class="charge-part-of-loan">
+                    <span>Part of Loan</span>
+                </label>
+            </div>
+
+            <div class="extra-charge-field extra-charge-final-field">
+                <span class="field-label">Final Amount</span>
+                <div class="extra-charge-final-amount">₹ 0</div>
+            </div>
+
+        </div>
     `;
 
-    row.querySelector('.charge-amount').addEventListener('input', () => {
+    const nameInput = row.querySelector('.charge-name');
+    const amountInput = row.querySelector('.charge-amount');
+    const gstSelect = row.querySelector('.extra-charge-gst-select');
+    const customGstInput = row.querySelector('.extra-charge-custom-gst');
+    const loanCheckbox = row.querySelector('.charge-part-of-loan');
+    const finalAmountDisplay = row.querySelector('.extra-charge-final-amount');
+    const deleteBtn = row.querySelector('.btn-delete');
+
+    // Restore existing values.
+    nameInput.value = name;
+    amountInput.value = amount;
+    gstSelect.value = gstTreatment;
+    customGstInput.value = customGstRate;
+    loanCheckbox.checked = isPartOfLoan;
+
+    function updateChargeUI() {
+        const isCustom = gstSelect.value === 'custom';
+
+        customGstInput.style.display = isCustom ? 'block' : 'none';
+
+        const baseAmount = parseFloat(amountInput.value) || 0;
+        const propertyGstRate =
+            parseFloat(document.getElementById('gstRateInput')?.value) || 0;
+
+        let rate = 0;
+
+        if (gstSelect.value === 'same') {
+            rate = propertyGstRate;
+        } else if (gstSelect.value === 'custom') {
+            rate = parseFloat(customGstInput.value) || 0;
+        }
+
+        const finalAmount = baseAmount * (1 + rate / 100);
+
+        finalAmountDisplay.textContent =
+            `₹ ${Math.round(finalAmount).toLocaleString('en-IN')}`;
+    }
+
+    // Update the card display when its inputs change.
+    [amountInput, gstSelect, customGstInput, loanCheckbox].forEach(input => {
+        input.addEventListener('input', updateChargeUI);
+        input.addEventListener('change', updateChargeUI);
+    });
+
+    // Keep existing property-cost recalculation behavior for now.
+    amountInput.addEventListener('input', () => {
         calculateTotalPropertyCost();
         runCalculation();
     });
 
-    if (!isDefault) {
-        row.querySelector('.btn-delete').addEventListener('click', () => {
-            row.remove();
-            calculateTotalPropertyCost();
-            runCalculation();
-        });
-    }
+    // Delete card.
+    deleteBtn.addEventListener('click', () => {
+        row.remove();
+        calculateTotalPropertyCost();
+        runCalculation();
+    });
+
+    updateChargeUI();
+
     return row;
 }
 
@@ -1783,7 +1898,7 @@ async function saveCalculatorDataToSupabase() {
         .delete()
         .eq('profile_id', profileId);
 
-    const chargeRows = document.querySelectorAll('#extraChargesContainer .charge-row');
+    const chargeRows = document.querySelectorAll('#extraChargesContainer .extra-charge-card');
     const chargesPayload = Array.from(chargeRows).map((row, index) => ({
         profile_id: profileId,
         charge_name: row.querySelector('.charge-name')?.value || '',
