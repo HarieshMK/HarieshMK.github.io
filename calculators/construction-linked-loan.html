@@ -4,7 +4,8 @@ title: Home Loan Ledger
 permalink: /calculators/clhl/
 ---
 <!-- LOADING SCREEN OVERLAY -->
-<div id="appLoader" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 255, 255, 0.95); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 9999; transition: opacity 0.3s ease;">
+<div id="appLoader"
+    style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 255, 255, 0.95); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 9999; transition: opacity 0.3s ease;">
     <div style="font-size: 2rem; margin-bottom: 10px;">🏠🚀</div>
     <div style="font-weight: 600; color: #1e293b; font-size: 1.1rem;">Loading your calculator data...</div>
     <div style="font-size: 0.85rem; color: #64748b; margin-top: 5px;">Fetching your saved numbers from the cloud</div>
@@ -12,7 +13,7 @@ permalink: /calculators/clhl/
 
 <!-- TOP ROW: WRAPPED PROPERLY IN A FLEX CONTAINER -->
 <div class="calculator-container">
-    
+
     <!-- Property Profile Card -->
     <div class="post-card calculation-card">
         <details open>
@@ -20,150 +21,135 @@ permalink: /calculators/clhl/
                 <h3>🏢 Property Profile</h3>
             </summary>
             <div class="section-card-content">
+
+                <!-- Sticky Property Cost Summary -->
+                <div class="property-cost-sticky-summary">
+                    <div class="property-cost-summary-text">
+                        <span class="property-cost-summary-label">
+                            Total Property Cost
+                        </span>
+
+                        <input type="text" id="totalPropertyCost" readonly value="₹ 0" aria-label="Total Property Cost">
+                    </div>
+
+                    <span class="property-cost-summary-icon" aria-hidden="true">
+                        🏠
+                    </span>
+                </div>
+
                 <div class="calc-grid-layout" id="propertyProfileContainer">
                     <div class="charge-row">
-                    <label>Super Built-up Area (sq.ft)</label>
-                    <div class="input-with-icon">
-                        <input type="number" id="superArea" placeholder="e.g. 500">
+                        <label>Super Built-up Area (sq.ft)</label>
+                        <div class="input-with-icon">
+                            <input type="number" id="superArea" placeholder="e.g. 500">
+                        </div>
                     </div>
-                </div>
-                <div class="charge-row">
-                    <label>Carpet Area (sq. ft.)</label>
-                    <div class="input-with-icon">
-                        <input type="number" id="carpetArea" placeholder="e.g. 400" oninput="updateGSTRateAuto()">
+                    <div class="charge-row">
+                        <label>Carpet Area (sq. ft.)</label>
+                        <div class="input-with-icon">
+                            <input type="number" id="carpetArea" placeholder="e.g. 400" oninput="updateGSTRateAuto()">
+                        </div>
                     </div>
-                </div>
-                    
-<div class="charge-row">
-    <label for="pricePerSqft">Price per sq.ft (₹)</label>
-    <div class="input-with-icon">
-        <input type="number" id="pricePerSqft" placeholder="e.g. 5000" min="0" step="any">
-    </div>
-</div>
 
-<div class="charge-row basic-cost-row">
- <label for="basicCost">Basic Cost of Property (₹)</label>
-
- <div class="basic-cost-controls">
-  <div class="input-with-icon">
-   <input type="number" id="basicCost" min="0" step="any">
-
-   <button type="button"
-           id="resetBasicCostBtn"
-           class="basic-cost-reset"
-           title="Restore automatic calculation using Area × Price per sq.ft"
-           aria-label="Restore automatic calculation"
-           style="display: none;">
-    <span class="auto-icon" aria-hidden="true">↻</span>
-    <span>Auto</span>
-   </button>
-  </div>
-
-  <span id="basicCostManualBadge"
-        class="manual-override-badge"
-        style="display: none;">
-   <span class="manual-status-dot"></span> Manually changed
-  </span>
- </div>
-</div>
-                    
-<!-- PROPERTY GST PANEL -->
-<div class="metro-sub-panel">
-
- <div class="gst-section-heading">
-  <span>🧾 Property GST</span>
- </div>
-
-  <!-- Metro City -->
-  <div>
-    <label for="isMetroToggle">
-      Metro City Property?
-    </label>
-
-    <label class="gst-toggle-label">
-      <input
-        type="checkbox"
-        id="isMetroToggle"
-        onchange="updateDefaultGST()">
-      <span>Yes</span>
-    </label>
-  </div>
-
-  <div class="gst-panel-divider"></div>
-
-  <!-- GST Rate -->
-  <div>
-    <div class="gst-field-description">
-      <label for="gstRateInput">GST Rate (%)</label>
-      <small>
-        Suggested based on carpet area, property value and location.
-        Editable as per builder invoice.
-      </small>
-    </div>
-
-    <div class="gst-rate-controls">
-      <input
-        type="number"
-        id="gstRateInput"
-        min="0"
-        max="100"
-        step="0.01"
-        value="5">
-
-      <button
-        type="button"
-        id="resetGSTBtn"
-        class="basic-cost-reset"
-        title="Restore automatically suggested GST rate"
-        aria-label="Restore automatic GST rate"
-        style="display:none;">
-        <span class="auto-icon" aria-hidden="true">↻</span>
-        <span>Auto</span>
-      </button>
-    </div>
-  </div>
-
-  <!-- Custom GST Indicator -->
-  <div id="gstManualBadge"
-       class="manual-override-badge"
-       style="display:none;">
-    <span class="manual-status-dot"></span>
-    Custom Rate
-  </div>
-
-  <div class="gst-panel-divider"></div>
-
-  <!-- GST Amount -->
-  <div>
-    <label for="gstAmountDisplay">GST Amount (₹)</label>
-
-    <input
-      type="text"
-      id="gstAmountDisplay"
-      value="₹ 0"
-      readonly
-      aria-label="Calculated GST amount">
-  </div>
-
-  <p class="gst-disclaimer">
-    Estimated GST for an under-construction residential property.
-    Confirm the applicable rate and taxable value with your builder.
-  </p>
-
-</div>
-                    
-                    <!-- Total Property Cost Row -->
-                    <div class="charge-row total-cost-row">
-                    <label>Total Property Cost</label>
-                    <div class="input-with-icon">
-                        <input type="text" id="totalPropertyCost" readonly placeholder="₹ 0">
-                        <span class="row-icon">📊</span>
+                    <div class="charge-row">
+                        <label for="pricePerSqft">Price per sq.ft (₹)</label>
+                        <div class="input-with-icon">
+                            <input type="number" id="pricePerSqft" placeholder="e.g. 5000" min="0" step="any">
+                        </div>
                     </div>
-                </div>
+
+                    <div class="charge-row basic-cost-row">
+                        <label for="basicCost">Basic Cost of Property (₹)</label>
+
+                        <div class="basic-cost-controls">
+                            <div class="input-with-icon">
+                                <input type="number" id="basicCost" min="0" step="any">
+
+                                <button type="button" id="resetBasicCostBtn" class="basic-cost-reset"
+                                    title="Restore automatic calculation using Area × Price per sq.ft"
+                                    aria-label="Restore automatic calculation" style="display: none;">
+                                    <span class="auto-icon" aria-hidden="true">↻</span>
+                                    <span>Auto</span>
+                                </button>
+                            </div>
+
+                            <span id="basicCostManualBadge" class="manual-override-badge" style="display: none;">
+                                <span class="manual-status-dot"></span> Manually changed
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- PROPERTY GST PANEL -->
+                    <div class="metro-sub-panel">
+
+                        <div class="gst-section-heading">
+                            <span>🧾 GST Calculation</span>
+                        </div>
+
+                        <!-- Metro City -->
+                        <div>
+                            <label for="isMetroToggle">
+                                Metro City Property?
+                            </label>
+
+                            <label class="gst-toggle-label">
+                                <input type="checkbox" id="isMetroToggle" onchange="updateDefaultGST()">
+                                <span>Yes</span>
+                            </label>
+                        </div>
+
+                        <div class="gst-panel-divider"></div>
+
+                        <!-- GST Rate -->
+                        <div>
+                            <div class="gst-field-description">
+                                <label for="gstRateInput">GST Rate (%)</label>
+                                <small>
+                                    Suggested based on carpet area, property value and location.
+                                    Editable as per builder invoice.
+                                </small>
+                            </div>
+
+                            <div class="gst-rate-controls">
+                                <input type="number" id="gstRateInput" min="0" max="100" step="0.01" value="5">
+
+                                <button type="button" id="resetGSTBtn" class="basic-cost-reset"
+                                    title="Restore automatically suggested GST rate"
+                                    aria-label="Restore automatic GST rate" style="display:none;">
+                                    <span class="auto-icon" aria-hidden="true">↻</span>
+                                    <span>Auto</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Custom GST Indicator -->
+                        <div id="gstManualBadge" class="manual-override-badge" style="display:none;">
+                            <span class="manual-status-dot"></span>
+                            Custom Rate
+                        </div>
+
+                        <div class="gst-panel-divider"></div>
+
+                        <!-- GST Amount -->
+                        <div>
+                            <label for="gstAmountDisplay">GST Amount (₹)</label>
+
+                            <input type="text" id="gstAmountDisplay" value="₹ 0" readonly
+                                aria-label="Calculated GST amount">
+                        </div>
+
+                        <p class="gst-disclaimer">
+                            Estimated GST for an under-construction residential property.
+                            Confirm the applicable rate and taxable value with your builder.
+                        </p>
+
+                    </div>
+
 
                     <div id="extraChargesContainer"></div>
                 </div>
-                <button id="addChargeBtn" class="btn-secondary-outline premium-btn-base" style="width: 100%; margin-top: 15px;">+ Add Extra Charge</button>
+                <button id="addChargeBtn" class="btn-secondary-outline premium-btn-base"
+                    style="width: 100%; margin-top: 15px;">+ Add Extra Charge</button>
             </div>
         </details>
     </div>
@@ -176,12 +162,17 @@ permalink: /calculators/clhl/
             </summary>
             <div class="section-card-content">
                 <div class="calc-grid-layout">
-                    <div class="calc-custom-row"><label>Loan Amount (₹)</label><input type="number" id="loanAmount" placeholder="e.g. 4000000"></div>
-                    <div class="calc-custom-row"><label>Interest Rate (%)</label><input type="number" id="interestRate" placeholder="e.g. 8"></div>
-                    <div class="calc-custom-row"><label>Tenure (Years)</label><input type="number" id="tenureYears" placeholder="e.g. 30"></div>
-                    <div class="calc-custom-row"><label>Loan Start Date</label><input type="date" id="loanStartDate"></div>
-                    <div class="calc-custom-row"><label>EMI Start Date</label><input type="date" id="emiStartDate"></div>
-                    
+                    <div class="calc-custom-row"><label>Loan Amount (₹)</label><input type="number" id="loanAmount"
+                            placeholder="e.g. 4000000"></div>
+                    <div class="calc-custom-row"><label>Interest Rate (%)</label><input type="number" id="interestRate"
+                            placeholder="e.g. 8"></div>
+                    <div class="calc-custom-row"><label>Tenure (Years)</label><input type="number" id="tenureYears"
+                            placeholder="e.g. 30"></div>
+                    <div class="calc-custom-row"><label>Loan Start Date</label><input type="date" id="loanStartDate">
+                    </div>
+                    <div class="calc-custom-row"><label>EMI Start Date</label><input type="date" id="emiStartDate">
+                    </div>
+
                     <div class="calc-custom-row">
                         <label>Moratorium Period</label>
                         <div class="moro-options-wrapper">
@@ -190,7 +181,7 @@ permalink: /calculators/clhl/
                                 <span>Until Last Milestone</span>
                             </label>
                             <label class="moro-option-item">
-                                <input type="radio" name="moroType" value="custom"> Custom: 
+                                <input type="radio" name="moroType" value="custom"> Custom:
                                 <input type="number" id="customMoroMonths" placeholder="Months">
                             </label>
                         </div>
@@ -210,8 +201,9 @@ permalink: /calculators/clhl/
                             </label>
                         </div>
                     </div>
-                    
-                    <div style="font-size: 0.75rem; color: var(--text-secondary, #64748b); font-style: italic; margin-top: -10px; margin-bottom: 5px; padding-left: 2px;">
+
+                    <div
+                        style="font-size: 0.75rem; color: var(--text-secondary, #64748b); font-style: italic; margin-top: -10px; margin-bottom: 5px; padding-left: 2px;">
                         💡 Tip: Tenure reduction is vastly superior because it cuts down total interest significantly.
                     </div>
                 </div>
@@ -230,10 +222,13 @@ permalink: /calculators/clhl/
             </summary>
             <div class="section-card-content">
                 <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 15px; line-height: 1.4;">
-                    💡 <strong>Note:</strong> Loan Amount auto-calculates from the Milestone % and your property value. Adjust it manually if your bank's disbursement differs. Uncheck <strong>"Part of Loan"</strong> for cash-paid milestones (e.g., booking/down payments) to exclude them from the loan plan.
+                    💡 <strong>Note:</strong> Loan Amount auto-calculates from the Milestone % and your property value.
+                    Adjust it manually if your bank's disbursement differs. Uncheck <strong>"Part of Loan"</strong> for
+                    cash-paid milestones (e.g., booking/down payments) to exclude them from the loan plan.
                 </p>
 
-                <div class="milestone-totals-bar" style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-offset); padding: 12px 16px; border-radius: 10px; border: 1.5px solid var(--border-base); margin-bottom: 15px;">
+                <div class="milestone-totals-bar"
+                    style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-offset); padding: 12px 16px; border-radius: 10px; border: 1.5px solid var(--border-base); margin-bottom: 15px;">
                     <div>
                         <span style="font-size: 0.85rem; color: var(--text-secondary);">Milestone % completed: </span>
                         <strong id="totalMilestonePct" style="font-family: 'JetBrains Mono', monospace;">0%</strong>
@@ -260,7 +255,8 @@ permalink: /calculators/clhl/
                         </tbody>
                     </table>
                 </div>
-                <button id="addMilestoneBtn" class="btn-secondary-outline premium-btn-base" style="width: 100%; margin-top: 15px;">+ Add Milestone</button>
+                <button id="addMilestoneBtn" class="btn-secondary-outline premium-btn-base"
+                    style="width: 100%; margin-top: 15px;">+ Add Milestone</button>
             </div>
         </details>
     </div>
@@ -276,25 +272,27 @@ permalink: /calculators/clhl/
                 <div class="table-wrapper">
                     <table class="finance-table" style="width: 100%; border-collapse: collapse;">
                         <thead>
-                          <tr>
-                            <th>Date</th>
-                            <th>Days</th>
-                            <th>Interest<br>Rate (%)</th>
-                            <th>Interest<br>Accrued</th>
-                            <th>Transaction<br>Type</th>
-                            <th>Transaction<br>Amount (₹)</th>
-                            <th>Interest<br>Paid</th>
-                            <th>Principal<br>Paid</th>
-                            <th>Closing<br>Balance (₹)</th>
-                            <th>Actions</th>
-                          </tr>
+                            <tr>
+                                <th>Date</th>
+                                <th>Days</th>
+                                <th>Interest<br>Rate (%)</th>
+                                <th>Interest<br>Accrued</th>
+                                <th>Transaction<br>Type</th>
+                                <th>Transaction<br>Amount (₹)</th>
+                                <th>Interest<br>Paid</th>
+                                <th>Principal<br>Paid</th>
+                                <th>Closing<br>Balance (₹)</th>
+                                <th>Actions</th>
+                            </tr>
                         </thead>
                         <tbody id="transactionBody"></tbody>
                     </table>
                 </div>
                 <div style="display: flex; gap: 12px; align-items: center; margin-top: 15px;">
-                    <button type="button" id="addRowBtn" class="toolbar-btn btn-primary-solid" style="flex: 1;">+ Add Transaction</button>
-                    <button type="button" id="toggleHistoryBtn" onclick="toggleHistoryCollapse()" class="toolbar-btn btn-secondary-outline">📂 Minimize History</button>
+                    <button type="button" id="addRowBtn" class="toolbar-btn btn-primary-solid" style="flex: 1;">+ Add
+                        Transaction</button>
+                    <button type="button" id="toggleHistoryBtn" onclick="toggleHistoryCollapse()"
+                        class="toolbar-btn btn-secondary-outline">📂 Minimize History</button>
                 </div>
 
                 <!-- ACTUAL LEDGER STICKY SUMMARY FOOTER BAR -->
@@ -333,31 +331,35 @@ permalink: /calculators/clhl/
             </summary>
             <div class="section-card-content">
                 <div class="sticky-toolbar-wrapper" id="stickyPlanToolbar">
-                <div class="plan-toolbar">
-                    <div class="toolbar-group">
-                        <label>From Month</label>
-                        <input type="number" id="fillStartMonth" placeholder="1">
-                    </div>
-                    <div class="toolbar-group">
-                        <label>To Month</label>
-                        <input type="number" id="fillEndMonth" placeholder="360">
-                    </div>
-                    <div class="toolbar-group" style="flex: 1;">
-                        <label>Planned EMI (₹)</label>
-                        <input type="number" id="fillEmiAmount" placeholder="e.g. 35000" style="width: 100%;">
-                    </div>
-                    <div class="toolbar-actions">
-                        <button id="applyRangeBtn" class="toolbar-btn btn-primary-solid" disabled>Apply to Range</button>
-                        <button type="button" id="copyAccruedRangeBtn" class="toolbar-btn btn-secondary-outline" title="Copy standard accrued interest or full EMI into the selected range" disabled>
-                            <span>📋</span> <span>Copy Accrued</span>
-                        </button>
-                        <button type="button" id="clearRangeBtn" class="toolbar-btn btn-secondary-outline" title="Clear custom overrides for the selected range" disabled>
-                            <span>🧹</span> <span>Clear Range</span>
-                        </button>
-                        <button type="button" id="undoBtn" class="toolbar-btn btn-secondary-outline" title="Undo your last action or change" disabled>
-                            <span>↩️</span> <span>Undo</span>
-                        </button>
-                    </div>
+                    <div class="plan-toolbar">
+                        <div class="toolbar-group">
+                            <label>From Month</label>
+                            <input type="number" id="fillStartMonth" placeholder="1">
+                        </div>
+                        <div class="toolbar-group">
+                            <label>To Month</label>
+                            <input type="number" id="fillEndMonth" placeholder="360">
+                        </div>
+                        <div class="toolbar-group" style="flex: 1;">
+                            <label>Planned EMI (₹)</label>
+                            <input type="number" id="fillEmiAmount" placeholder="e.g. 35000" style="width: 100%;">
+                        </div>
+                        <div class="toolbar-actions">
+                            <button id="applyRangeBtn" class="toolbar-btn btn-primary-solid" disabled>Apply to
+                                Range</button>
+                            <button type="button" id="copyAccruedRangeBtn" class="toolbar-btn btn-secondary-outline"
+                                title="Copy standard accrued interest or full EMI into the selected range" disabled>
+                                <span>📋</span> <span>Copy Accrued</span>
+                            </button>
+                            <button type="button" id="clearRangeBtn" class="toolbar-btn btn-secondary-outline"
+                                title="Clear custom overrides for the selected range" disabled>
+                                <span>🧹</span> <span>Clear Range</span>
+                            </button>
+                            <button type="button" id="undoBtn" class="toolbar-btn btn-secondary-outline"
+                                title="Undo your last action or change" disabled>
+                                <span>↩️</span> <span>Undo</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -427,1237 +429,1366 @@ permalink: /calculators/clhl/
 <script src="/assets/js/clhl-calculator.js"></script>
 
 <style>
-/* --------------------------------------------------------------------------
+    /* --------------------------------------------------------------------------
    1. GLOBAL & CONTAINER LAYOUTS
   -------------------------------------------------------------------------- */
-.calculator-container { 
-    display: flex !important; 
-    flex-wrap: wrap !important; 
-    gap: 25px !important; 
-    padding: 35px !important; 
-    border-radius: 24px !important; 
-    margin-top: 20px !important; 
-    margin-left: auto !important;
-    margin-right: auto !important;
-    align-items: start !important; 
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05) !important; 
-    box-sizing: border-box !important; 
-    width: 100% !important; 
-    max-width: 1440px !important;
-    background: var(--bg-container) !important; 
-    border: 1px solid var(--border-base) !important; 
-}
+    .calculator-container {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 25px !important;
+        padding: 35px !important;
+        border-radius: 24px !important;
+        margin-top: 20px !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+        align-items: start !important;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05) !important;
+        box-sizing: border-box !important;
+        width: 100% !important;
+        max-width: 1440px !important;
+        background: var(--bg-container) !important;
+        border: 1px solid var(--border-base) !important;
+    }
 
-/* Card Styling - Expanded Padding to Eliminate Dead Space */
-.post-card.calculation-card { 
-    background: var(--bg-container) !important; 
-    border: 1px solid var(--border-base) !important; 
-    border-radius: 18px !important; 
-    padding: 0 !important; 
-    margin-bottom: 25px !important; 
-    flex: 1 1 46%;
-    min-width: 420px;
-}
-.section-card-header { 
-    padding: 24px 28px !important; 
-    border-bottom: 1px solid var(--border-base); 
-}
-.section-card-header h3 { 
-    font-family: 'Lora', serif; 
-    font-size: 1.45rem !important; 
-    margin: 0 !important; 
-    color: var(--text-primary); 
-}
-.section-card-content { 
-    padding: 24px 28px !important; 
-}
-.sidebar-panel-header-accent { 
-    border-bottom: 1px solid var(--border-base); 
-    margin-bottom: 20px; 
-    padding-bottom: 5px; 
-}
-.sidebar-panel-heading { 
-    font-size: 0.9rem !important; 
-    font-weight: 800 !important; 
-    text-transform: uppercase !important; 
-    letter-spacing: 0.1em !important; 
-    color: var(--text-muted); 
-    margin: 0 !important; 
-    font-family: 'Inter', -apple-system, sans-serif !important;
-}
-.regime-row-card { 
-    display: flex; 
-    flex-direction: column; 
-    align-items: center; 
-    padding: 15px 0; 
-    border-radius: 12px; 
-    border-bottom: 1px solid rgba(226, 232, 240, 0.5) !important; 
-    background: transparent !important; 
-    margin-bottom: 15px; 
-}
-.regime-row-title { 
-    font-size: 0.9rem; 
-    color: var(--text-muted); 
-    margin-bottom: 5px; 
-    text-transform: none;
-}
-.regime-row-value { 
-    font-family: 'JetBrains Mono', monospace !important; 
-    font-size: 1.6rem; 
-    font-weight: 700; 
-    color: var(--text-primary); 
-}
+    /* Card Styling - Expanded Padding to Eliminate Dead Space */
+    .post-card.calculation-card {
+        background: var(--bg-container) !important;
+        border: 1px solid var(--border-base) !important;
+        border-radius: 18px !important;
+        padding: 0 !important;
+        margin-bottom: 25px !important;
+        flex: 1 1 46%;
+        min-width: 420px;
+    }
+
+    .section-card-header {
+        padding: 24px 28px !important;
+        border-bottom: 1px solid var(--border-base);
+    }
+
+    .section-card-header h3 {
+        font-family: 'Lora', serif;
+        font-size: 1.45rem !important;
+        margin: 0 !important;
+        color: var(--text-primary);
+    }
+
+    .section-card-content {
+        padding: 24px 28px !important;
+    }
+
+    .sidebar-panel-header-accent {
+        border-bottom: 1px solid var(--border-base);
+        margin-bottom: 20px;
+        padding-bottom: 5px;
+    }
+
+    .sidebar-panel-heading {
+        font-size: 0.9rem !important;
+        font-weight: 800 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.1em !important;
+        color: var(--text-muted);
+        margin: 0 !important;
+        font-family: 'Inter', -apple-system, sans-serif !important;
+    }
+
+    .regime-row-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 15px 0;
+        border-radius: 12px;
+        border-bottom: 1px solid rgba(226, 232, 240, 0.5) !important;
+        background: transparent !important;
+        margin-bottom: 15px;
+    }
+
+    .regime-row-title {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        margin-bottom: 5px;
+        text-transform: none;
+    }
+
+    .regime-row-value {
+        font-family: 'JetBrains Mono', monospace !important;
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
 
 
-/* --------------------------------------------------------------------------
+    /* --------------------------------------------------------------------------
    2. COMMONIZED INPUTS, CONTROLS & FORMS
   -------------------------------------------------------------------------- */
-.calc-custom-row input,
-.charge-row input,
-.plan-toolbar input,
-.finance-table input[type="date"],
-.finance-table input[type="number"],
-.finance-table select,
-.plan-table input[type="number"],
-.milestone-table input {
-    font-family: 'JetBrains Mono', monospace !important;
-    background-color: var(--bg-container) !important;
-    color: var(--brand-primary) !important;
-    border: 2px solid var(--border-base) !important;
-    border-radius: 10px !important;
-    box-sizing: border-box !important;
-    transition: all 0.2s ease !important;
-    width: 100% !important;
-    max-width: none !important;
-}
+    .calc-custom-row input,
+    .charge-row input,
+    .plan-toolbar input,
+    .finance-table input[type="date"],
+    .finance-table input[type="number"],
+    .finance-table select,
+    .plan-table input[type="number"],
+    .milestone-table input {
+        font-family: 'JetBrains Mono', monospace !important;
+        background-color: var(--bg-container) !important;
+        color: var(--brand-primary) !important;
+        border: 2px solid var(--border-base) !important;
+        border-radius: 10px !important;
+        box-sizing: border-box !important;
+        transition: all 0.2s ease !important;
+        width: 100% !important;
+        max-width: none !important;
+    }
 
-.metro-sub-panel {
-    grid-column: 1 / -1 !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 12px !important;
-    background-color: var(--bg-container) !important;
-    border: 1px solid var(--border-base) !important;
-    border-radius: 12px !important;
-    padding: 14px 16px !important;
-    margin: 6px 0 10px 0 !important;
-}
+    .metro-sub-panel {
+        grid-column: 1 / -1 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 12px !important;
+        background-color: var(--bg-container) !important;
+        border: 1px solid var(--border-base) !important;
+        border-radius: 12px !important;
+        padding: 14px 16px !important;
+        margin: 6px 0 10px 0 !important;
+    }
 
-.metro-sub-panel label {
-    color: var(--text-primary) !important;
-}
+    .metro-sub-panel label {
+        color: var(--text-primary) !important;
+    }
 
-.metro-sub-panel small {
-    color: var(--text-muted) !important;
-}
-    
-.metro-sub-panel input[type="number"],
-.metro-sub-panel input {
-    background-color: var(--bg-container) !important;
-    color: var(--brand-primary) !important;
-    border: 2px solid var(--border-base) !important;
-    border-radius: 10px !important;
-    font-family: 'JetBrains Mono', monospace !important;
-    font-weight: 700 !important;
-    height: 44px !important;
-    padding: 0 14px !important;
-    box-sizing: border-box !important;
-}
+    .metro-sub-panel small {
+        color: var(--text-muted) !important;
+    }
 
-.metro-sub-panel input[readonly] {
-    background-color: var(--bg-container) !important;
-    color: var(--brand-primary) !important;
-}
+    .metro-sub-panel input[type="number"],
+    .metro-sub-panel input {
+        background-color: var(--bg-container) !important;
+        color: var(--brand-primary) !important;
+        border: 2px solid var(--border-base) !important;
+        border-radius: 10px !important;
+        font-family: 'JetBrains Mono', monospace !important;
+        font-weight: 700 !important;
+        height: 44px !important;
+        padding: 0 14px !important;
+        box-sizing: border-box !important;
+    }
 
-.metro-sub-panel > div {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 15px !important;
-}
+    .metro-sub-panel input[readonly] {
+        background-color: var(--bg-container) !important;
+        color: var(--brand-primary) !important;
+    }
 
-.metro-sub-panel input[type="number"],
-.metro-sub-panel input {
-    max-width: 120px !important;
-}
+    .metro-sub-panel>div {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 15px !important;
+    }
 
-.calc-custom-row input:focus,
-.plan-toolbar input:focus,
-.plan-table input[type="number"]:focus,
-.charge-row input:focus {
-    border-color: var(--brand-primary) !important;
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand-primary) 18%, transparent) !important;
-    outline: none; 
-}
+    .metro-sub-panel input[type="number"],
+    .metro-sub-panel input {
+        max-width: 120px !important;
+    }
 
-.calc-grid-layout { 
-    display: flex !important; 
-    flex-direction: column !important; 
-    gap: 18px !important; 
-}
-.calc-custom-row { 
-    display: flex !important; 
-    flex-direction: row !important; 
-    align-items: center !important; 
-    justify-content: space-between !important; 
-    gap: 15px !important; 
-    padding: 4px 0 !important;
-}
-.calc-custom-row label { 
-    flex: 0 0 45% !important; 
-    font-size: 1.02rem !important; 
-    font-weight: 600 !important; 
-    color: var(--text-primary); 
-    margin: 0 !important; 
-}
-.calc-custom-row input { 
-    flex: 1 !important; 
-    height: 48px !important; 
-    padding: 0 16px !important; 
-    border-radius: 10px !important; 
-    font-size: 1.05rem !important; 
-    font-weight: 700 !important; 
-    color: var(--brand-primary) !important; 
-    border-width: 2px !important;
-}
+    .calc-custom-row input:focus,
+    .plan-toolbar input:focus,
+    .plan-table input[type="number"]:focus,
+    .charge-row input:focus {
+        border-color: var(--brand-primary) !important;
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand-primary) 18%, transparent) !important;
+        outline: none;
+    }
 
-#extraChargesContainer { 
-    margin-top: 20px; 
-    padding-top: 15px; 
-    border-top: 1px solid var(--border-base); 
-}
+    .calc-grid-layout {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 18px !important;
+    }
 
-.charge-row { 
-    display: grid !important; 
-    grid-template-columns: 1.4fr 1fr 40px !important; 
-    gap: 10px !important; 
-    align-items: center !important; 
-    margin-bottom: 14px !important; 
-}
+    .calc-custom-row {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 15px !important;
+        padding: 4px 0 !important;
+    }
 
-.charge-row .input-with-icon {
-    display: flex !important;
-    align-items: center !important;
-    gap: 10px !important;
-    width: 100% !important;
-}
+    .calc-custom-row label {
+        flex: 0 0 45% !important;
+        font-size: 1.02rem !important;
+        font-weight: 600 !important;
+        color: var(--text-primary);
+        margin: 0 !important;
+    }
 
-.charge-row input { 
-    height: 46px !important; 
-    padding: 0 12px !important; 
-    font-size: 1.02rem !important;
-    font-weight: 600 !important;
-    width: 100% !important;
-    box-sizing: border-box !important;
-}
+    .calc-custom-row input {
+        flex: 1 !important;
+        height: 48px !important;
+        padding: 0 16px !important;
+        border-radius: 10px !important;
+        font-size: 1.05rem !important;
+        font-weight: 700 !important;
+        color: var(--brand-primary) !important;
+        border-width: 2px !important;
+    }
 
-.row-icon {
-    font-size: 1.1rem;
-    flex-shrink: 0;
-}
-    
-input[readonly] { 
-    background-color: var(--bg-offset) !important; 
-    cursor: not-allowed !important; 
-    color: var(--text-secondary) !important; 
-}
+    #extraChargesContainer {
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 1px solid var(--border-base);
+    }
+
+    .charge-row {
+        display: grid !important;
+        grid-template-columns: 1.4fr 1fr 40px !important;
+        gap: 10px !important;
+        align-items: center !important;
+        margin-bottom: 14px !important;
+    }
+
+    .charge-row .input-with-icon {
+        display: flex !important;
+        align-items: center !important;
+        gap: 10px !important;
+        width: 100% !important;
+    }
+
+    .charge-row input {
+        height: 46px !important;
+        padding: 0 12px !important;
+        font-size: 1.02rem !important;
+        font-weight: 600 !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    .row-icon {
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+
+    input[readonly] {
+        background-color: var(--bg-offset) !important;
+        cursor: not-allowed !important;
+        color: var(--text-secondary) !important;
+    }
 
 
-/* --------------------------------------------------------------------------
+    /* --------------------------------------------------------------------------
    3. UNIFIED TABLES & LEDGERS
   -------------------------------------------------------------------------- */
-.table-wrapper, 
-.milestone-table, 
-.milestone-table tr, 
-.milestone-table td {
-    overflow: visible !important;
-}
+    .table-wrapper,
+    .milestone-table,
+    .milestone-table tr,
+    .milestone-table td {
+        overflow: visible !important;
+    }
 
-.milestone-table input {
-    width: 100%;
-    height: 40px;
-    padding: 8px;
-    border: 1px solid var(--border-base);
-    border-radius: 8px;
-    font-size: 0.95rem;
-    background: var(--bg-container);
-    color: var(--text-primary);
-}
+    .milestone-table input {
+        width: 100%;
+        height: 40px;
+        padding: 8px;
+        border: 1px solid var(--border-base);
+        border-radius: 8px;
+        font-size: 0.95rem;
+        background: var(--bg-container);
+        color: var(--text-primary);
+    }
 
-.finance-table {
-    width: 100% !important;
-    border-collapse: collapse !important;
-    table-layout: fixed !important; 
-    font-size: 0.9rem !important;
-    background: var(--bg-container);
-}
+    .finance-table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        table-layout: fixed !important;
+        font-size: 0.9rem !important;
+        background: var(--bg-container);
+    }
 
-.finance-table th:nth-child(1), .finance-table td:nth-child(1) { width: 110px !important; }  
-.finance-table th:nth-child(2), .finance-table td:nth-child(2) { width: 55px !important; }    
-.finance-table th:nth-child(3), .finance-table td:nth-child(3) { width: 85px !important; }    
-.finance-table th:nth-child(4), .finance-table td:nth-child(4) { width: 100px !important; } 
-.finance-table th:nth-child(5), .finance-table td:nth-child(5) { width: 140px !important; } 
-.finance-table th:nth-child(6), .finance-table td:nth-child(6) { width: 120px !important; } 
-.finance-table th:nth-child(7), .finance-table td:nth-child(7) { width: 90px !important; }    
-.finance-table th:nth-child(8), .finance-table td:nth-child(8) { width: 90px !important; }    
-.finance-table th:nth-child(9), .finance-table td:nth-child(9) { width: 110px !important; } 
-.finance-table th:nth-child(10), .finance-table td:nth-child(10) { width: 60px !important; text-align: center !important; } 
+    .finance-table th:nth-child(1),
+    .finance-table td:nth-child(1) {
+        width: 110px !important;
+    }
 
-.finance-table th {
-    background: var(--bg-offset) !important;
-    color: var(--text-primary) !important;
-    font-weight: 700 !important;
-    font-size: 0.78rem !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.3px !important;
-    padding: 12px 8px !important;
-    border-bottom: 2px solid var(--border-base) !important;
-    border-right: 1px solid var(--border-base) !important;
-    white-space: normal !important; 
-    line-height: 1.2 !important;
-    text-align: center !important;
-}
+    .finance-table th:nth-child(2),
+    .finance-table td:nth-child(2) {
+        width: 55px !important;
+    }
 
-.finance-table td {
-    padding: 10px 8px !important;
-    border-bottom: 1px solid var(--border-base) !important;
-    border-right: 1px solid var(--border-base) !important;
-    vertical-align: middle !important;
-    color: var(--text-primary) !important;
-    overflow: visible !important; 
-}
-.finance-table th:nth-child(2),
-.finance-table th:nth-child(6) {
-    text-align: left !important;
-}
+    .finance-table th:nth-child(3),
+    .finance-table td:nth-child(3) {
+        width: 85px !important;
+    }
 
-.finance-table input[type="date"],
-.finance-table input[type="number"],
-.finance-table select {
-    width: 100% !important;
-    height: 40px !important;
-    padding: 0 8px !important;
-    font-size: 0.9rem !important;
-}
+    .finance-table th:nth-child(4),
+    .finance-table td:nth-child(4) {
+        width: 100px !important;
+    }
 
-.plan-table-wrapper {
-    background: var(--bg-container);
-    border: 1px solid var(--border-base);
-    border-radius: 14px;
-    overflow: hidden;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
-}
+    .finance-table th:nth-child(5),
+    .finance-table td:nth-child(5) {
+        width: 140px !important;
+    }
 
-.plan-table {
-    width: 100% !important;
-    border-collapse: collapse;
-    text-align: left;
-    font-size: 0.95rem;
-    background: var(--bg-container);
-    table-layout: fixed !important;
-}
+    .finance-table th:nth-child(6),
+    .finance-table td:nth-child(6) {
+        width: 120px !important;
+    }
 
-.plan-table .plan-sticky-header th {
-    position: sticky;
-    top: 0;
-    background: var(--bg-offset);
-    color: var(--text-primary);
-    font-weight: 700;
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    padding: 14px 18px;
-    border: 1px solid var(--border-base);
-    border-bottom: 2px solid var(--border-base);
-    z-index: 10;
-    white-space: nowrap;
-}
+    .finance-table th:nth-child(7),
+    .finance-table td:nth-child(7) {
+        width: 90px !important;
+    }
 
-.plan-table td {
-    padding: 14px 18px;
-    border: 1px solid var(--border-base);
-    color: var(--text-primary);
-    vertical-align: middle;
-}
+    .finance-table th:nth-child(8),
+    .finance-table td:nth-child(8) {
+        width: 90px !important;
+    }
 
-.plan-table tbody tr:nth-child(even) {
-    background-color: var(--bg-offset);
-}
+    .finance-table th:nth-child(9),
+    .finance-table td:nth-child(9) {
+        width: 110px !important;
+    }
 
-.plan-table tbody tr:hover {
-    background-color: color-mix(in srgb, var(--brand-primary) 5%, var(--bg-offset));
-    transition: background-color 0.15s ease;
-}
+    .finance-table th:nth-child(10),
+    .finance-table td:nth-child(10) {
+        width: 60px !important;
+        text-align: center !important;
+    }
 
-.plan-table .col-left { text-align: left; }
-.plan-table .col-right { text-align: right; font-family: 'JetBrains Mono', monospace; }
+    .finance-table th {
+        background: var(--bg-offset) !important;
+        color: var(--text-primary) !important;
+        font-weight: 700 !important;
+        font-size: 0.78rem !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.3px !important;
+        padding: 12px 8px !important;
+        border-bottom: 2px solid var(--border-base) !important;
+        border-right: 1px solid var(--border-base) !important;
+        white-space: normal !important;
+        line-height: 1.2 !important;
+        text-align: center !important;
+    }
 
-.plan-table input[type="number"] {
-    width: 100% !important;
-    height: 40px;
-    padding: 0 12px;
-    font-size: 0.95rem;
-    font-weight: 600;
-    text-align: right;
-}
+    .finance-table td {
+        padding: 10px 8px !important;
+        border-bottom: 1px solid var(--border-base) !important;
+        border-right: 1px solid var(--border-base) !important;
+        vertical-align: middle !important;
+        color: var(--text-primary) !important;
+        overflow: visible !important;
+    }
+
+    .finance-table th:nth-child(2),
+    .finance-table th:nth-child(6) {
+        text-align: left !important;
+    }
+
+    .finance-table input[type="date"],
+    .finance-table input[type="number"],
+    .finance-table select {
+        width: 100% !important;
+        height: 40px !important;
+        padding: 0 8px !important;
+        font-size: 0.9rem !important;
+    }
+
+    .plan-table-wrapper {
+        background: var(--bg-container);
+        border: 1px solid var(--border-base);
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+    }
+
+    .plan-table {
+        width: 100% !important;
+        border-collapse: collapse;
+        text-align: left;
+        font-size: 0.95rem;
+        background: var(--bg-container);
+        table-layout: fixed !important;
+    }
+
+    .plan-table .plan-sticky-header th {
+        position: sticky;
+        top: 0;
+        background: var(--bg-offset);
+        color: var(--text-primary);
+        font-weight: 700;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 14px 18px;
+        border: 1px solid var(--border-base);
+        border-bottom: 2px solid var(--border-base);
+        z-index: 10;
+        white-space: nowrap;
+    }
+
+    .plan-table td {
+        padding: 14px 18px;
+        border: 1px solid var(--border-base);
+        color: var(--text-primary);
+        vertical-align: middle;
+    }
+
+    .plan-table tbody tr:nth-child(even) {
+        background-color: var(--bg-offset);
+    }
+
+    .plan-table tbody tr:hover {
+        background-color: color-mix(in srgb, var(--brand-primary) 5%, var(--bg-offset));
+        transition: background-color 0.15s ease;
+    }
+
+    .plan-table .col-left {
+        text-align: left;
+    }
+
+    .plan-table .col-right {
+        text-align: right;
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    .plan-table input[type="number"] {
+        width: 100% !important;
+        height: 40px;
+        padding: 0 12px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        text-align: right;
+    }
 
 
-/* --------------------------------------------------------------------------
+    /* --------------------------------------------------------------------------
    4. TOOLBARS & BUTTONS
   -------------------------------------------------------------------------- */
-.plan-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 18px;
-    align-items: flex-end;
-    margin-bottom: 20px;
-    padding: 26px;
-    background: var(--bg-offset);
-    border-radius: 16px;
-    border: 1.5px solid color-mix(in srgb, var(--brand-primary) 20%, var(--border-base));
-    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.01);
-}
-.toolbar-group {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-.toolbar-group label {
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--text-secondary);
-}
-.plan-toolbar input {
-    height: 46px;
-    padding: 0 14px;
-    font-size: 0.95rem;
-}
+    .plan-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        align-items: flex-end;
+        margin-bottom: 20px;
+        padding: 26px;
+        background: var(--bg-offset);
+        border-radius: 16px;
+        border: 1.5px solid color-mix(in srgb, var(--brand-primary) 20%, var(--border-base));
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.01);
+    }
 
-#fillStartMonth, #fillEndMonth {
-    width: 110px;
-}
-#fillEmiAmount {
-    width: 160px;
-}
+    .toolbar-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
 
-.toolbar-actions {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    flex-wrap: wrap;
-}
+    .toolbar-group label {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
 
-.toolbar-btn {
-    height: 46px;
-    padding: 0 22px;
-    border-radius: 10px;
-    font-size: 0.95rem;
-    font-weight: 700;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    transition: all 0.2s ease;
-    white-space: nowrap;
-    border: none;
-}
+    .plan-toolbar input {
+        height: 46px;
+        padding: 0 14px;
+        font-size: 0.95rem;
+    }
 
-.btn-primary-solid {
-    background-color: var(--brand-primary);
-    color: var(--text-on-brand);
-    box-shadow: 0 4px 12px color-mix(in srgb, var(--brand-primary) 25%, transparent);
-}
-.btn-primary-solid:hover:not(:disabled) {
-    filter: brightness(1.1);
-    transform: translateY(-1px);
-}
+    #fillStartMonth,
+    #fillEndMonth {
+        width: 110px;
+    }
 
-.toolbar-btn.btn-secondary-outline {
-    background-color: transparent;
-    color: var(--brand-primary);
-    border: 1.5px solid color-mix(in srgb, var(--brand-primary) 40%, var(--border-base));
-}
-.toolbar-btn.btn-secondary-outline:hover:not(:disabled) {
-    background-color: var(--brand-primary);
-    color: var(--text-on-brand);
-    border-color: var(--brand-primary);
-    transform: translateY(-1px);
-}
+    #fillEmiAmount {
+        width: 160px;
+    }
 
-.toolbar-btn:disabled, 
-.plan-toolbar input:disabled ~ .toolbar-actions .toolbar-btn {
-    opacity: 0.35;
-    cursor: not-allowed;
-    transform: none !important;
-    box-shadow: none !important;
-    filter: grayscale(30%);
-}
+    .toolbar-actions {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
 
-.sticky-toolbar-wrapper {
-    position: sticky;
-    top: 15px;
-    z-index: 20; 
-    background-color: var(--bg-container);
-    padding-top: 5px;
-    padding-bottom: 5px;
-    margin-bottom: 15px;
-    transition: box-shadow 0.2s ease;
-}
+    .toolbar-btn {
+        height: 46px;
+        padding: 0 22px;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+        border: none;
+    }
 
-.sticky-toolbar-wrapper.is-stuck {
-    box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.15);
-    border-radius: 12px;
-}
+    .btn-primary-solid {
+        background-color: var(--brand-primary);
+        color: var(--text-on-brand);
+        box-shadow: 0 4px 12px color-mix(in srgb, var(--brand-primary) 25%, transparent);
+    }
+
+    .btn-primary-solid:hover:not(:disabled) {
+        filter: brightness(1.1);
+        transform: translateY(-1px);
+    }
+
+    .toolbar-btn.btn-secondary-outline {
+        background-color: transparent;
+        color: var(--brand-primary);
+        border: 1.5px solid color-mix(in srgb, var(--brand-primary) 40%, var(--border-base));
+    }
+
+    .toolbar-btn.btn-secondary-outline:hover:not(:disabled) {
+        background-color: var(--brand-primary);
+        color: var(--text-on-brand);
+        border-color: var(--brand-primary);
+        transform: translateY(-1px);
+    }
+
+    .toolbar-btn:disabled,
+    .plan-toolbar input:disabled~.toolbar-actions .toolbar-btn {
+        opacity: 0.35;
+        cursor: not-allowed;
+        transform: none !important;
+        box-shadow: none !important;
+        filter: grayscale(30%);
+    }
+
+    .sticky-toolbar-wrapper {
+        position: sticky;
+        top: 15px;
+        z-index: 20;
+        background-color: var(--bg-container);
+        padding-top: 5px;
+        padding-bottom: 5px;
+        margin-bottom: 15px;
+        transition: box-shadow 0.2s ease;
+    }
+
+    .sticky-toolbar-wrapper.is-stuck {
+        box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.15);
+        border-radius: 12px;
+    }
 
 
-/* --------------------------------------------------------------------------
+    /* --------------------------------------------------------------------------
    5. MENUS, ACTIONS & FLOATING COMPONENTS
   -------------------------------------------------------------------------- */
-.milestone-actions { 
-    position: relative; 
-    text-align: right;
-    padding-right: 10px;
-}
+    .milestone-actions {
+        position: relative;
+        text-align: right;
+        padding-right: 10px;
+    }
 
-.btn-dots {
-    background: none;
-    border: none;
-    font-size: 1.6rem;
-    cursor: pointer;
-    color: var(--text-secondary);
-    padding: 0 10px;
-}
+    .btn-dots {
+        background: none;
+        border: none;
+        font-size: 1.6rem;
+        cursor: pointer;
+        color: var(--text-secondary);
+        padding: 0 10px;
+    }
 
-.btn-dots:hover {
-    color: var(--brand-primary);
-    transform: scale(1.1);
-}
+    .btn-dots:hover {
+        color: var(--brand-primary);
+        transform: scale(1.1);
+    }
 
-.action-menu {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    margin-top: 5px;
-    background: var(--bg-container);
-    border: 1px solid var(--border-base);
-    border-radius: 12px;
-    padding: 6px 0;
-    z-index: 10000;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
-    min-width: 140px;
-    display: none;
-    overflow: hidden;
-}
+    .action-menu {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        margin-top: 5px;
+        background: var(--bg-container);
+        border: 1px solid var(--border-base);
+        border-radius: 12px;
+        padding: 6px 0;
+        z-index: 10000;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        min-width: 140px;
+        display: none;
+        overflow: hidden;
+    }
 
-.action-menu button {
-    display: flex;
-    align-items: center;
-    gap: 10px; 
-    width: 100%;
-    text-align: left;
-    padding: 12px 18px;
-    background: none;
-    border: none;
-    cursor: pointer;
-    font-size: 1rem;
-    color: var(--text-primary);
-    transition: background 0.2s ease;
-}
-.action-menu .btn-menu-delete {
-    color: var(--color-danger) !important;
-}
+    .action-menu button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        text-align: left;
+        padding: 12px 18px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 1rem;
+        color: var(--text-primary);
+        transition: background 0.2s ease;
+    }
 
-.action-menu button:hover { 
-    background: var(--bg-offset); 
-}
+    .action-menu .btn-menu-delete {
+        color: var(--color-danger) !important;
+    }
 
-.bottom-right-save-wrapper {
-    position: sticky; 
-    float: right;      
-    bottom: 30px;      
-    margin-right: -20px; 
-    z-index: 50;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
+    .action-menu button:hover {
+        background: var(--bg-offset);
+    }
 
-.br-save-btn {
-    position: relative;
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    background-color: var(--brand-primary);
-    color: var(--text-on-brand);
-    border: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.25rem;
-    cursor: pointer;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
-    opacity: 0.4; 
-    transition: all 0.3s ease;
-}
+    .bottom-right-save-wrapper {
+        position: sticky;
+        float: right;
+        bottom: 30px;
+        margin-right: -20px;
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
 
-.bottom-right-save-wrapper:hover .br-save-btn {
-    opacity: 1; 
-    transform: scale(1.05);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
-}
+    .br-save-btn {
+        position: relative;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background-color: var(--brand-primary);
+        color: var(--text-on-brand);
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        opacity: 0.4;
+        transition: all 0.3s ease;
+    }
 
-.save-tooltip {
-    background: var(--bg-container);
-    color: var(--text-primary);
-    padding: 8px 14px;
-    border-radius: 8px;
-    border: 1px solid var(--border-base);
-    font-size: 0.85rem;
-    font-weight: 600;
-    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-    white-space: nowrap;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateX(10px);
-    transition: all 0.3s ease;
-    pointer-events: none;
-}
+    .bottom-right-save-wrapper:hover .br-save-btn {
+        opacity: 1;
+        transform: scale(1.05);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
 
-.bottom-right-save-wrapper:hover .save-tooltip {
-    opacity: 1;
-    visibility: visible;
-    transform: translateX(0);
-}
+    .save-tooltip {
+        background: var(--bg-container);
+        color: var(--text-primary);
+        padding: 8px 14px;
+        border-radius: 8px;
+        border: 1px solid var(--border-base);
+        font-size: 0.85rem;
+        font-weight: 600;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        white-space: nowrap;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateX(10px);
+        transition: all 0.3s ease;
+        pointer-events: none;
+    }
 
-.unsaved-dot {
-    position: absolute;
-    top: 3px;
-    right: 3px;
-    width: 12px;
-    height: 12px;
-    background-color: #f59e0b;
-    border: 2px solid var(--bg-container);
-    border-radius: 50%;
-}
+    .bottom-right-save-wrapper:hover .save-tooltip {
+        opacity: 1;
+        visibility: visible;
+        transform: translateX(0);
+    }
+
+    .unsaved-dot {
+        position: absolute;
+        top: 3px;
+        right: 3px;
+        width: 12px;
+        height: 12px;
+        background-color: #f59e0b;
+        border: 2px solid var(--bg-container);
+        border-radius: 50%;
+    }
 
 
-/* --------------------------------------------------------------------------
+    /* --------------------------------------------------------------------------
    6. MISC OPTIONS & COLLAPSIBLES
   -------------------------------------------------------------------------- */
-input[type="checkbox"] {
-    appearance: none !important;
-    -webkit-appearance: none !important;
-    width: 18px !important;
-    height: 18px !important;
-    border-radius: 5px !important;
-    background-color: var(--bg-container) !important;
-    border: 2px solid var(--border-base) !important;
-    margin: 0 !important;
-    cursor: pointer;
-    display: inline-grid;
-    place-content: center;
-    transition: all 0.2s ease;
-}
+    input[type="checkbox"] {
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        width: 18px !important;
+        height: 18px !important;
+        border-radius: 5px !important;
+        background-color: var(--bg-container) !important;
+        border: 2px solid var(--border-base) !important;
+        margin: 0 !important;
+        cursor: pointer;
+        display: inline-grid;
+        place-content: center;
+        transition: all 0.2s ease;
+    }
 
-input[type="checkbox"]:checked {
-    background-color: var(--brand-primary) !important;
-    border-color: var(--brand-primary) !important;
-}
+    input[type="checkbox"]:checked {
+        background-color: var(--brand-primary) !important;
+        border-color: var(--brand-primary) !important;
+    }
 
-input[type="checkbox"]:checked::before {
-    content: "";
-    width: 9px;
-    height: 5px;
-    border-left: 2px solid #fff;
-    border-bottom: 2px solid #fff;
-    transform: rotate(-45deg) translate(1px, -1px);
-}
+    input[type="checkbox"]:checked::before {
+        content: "";
+        width: 9px;
+        height: 5px;
+        border-left: 2px solid #fff;
+        border-bottom: 2px solid #fff;
+        transform: rotate(-45deg) translate(1px, -1px);
+    }
 
-.calc-custom-row label {
-    flex: 0 0 35% !important;
-}
+    .calc-custom-row label {
+        flex: 0 0 35% !important;
+    }
 
-.calc-custom-row {
-    justify-content: flex-start !important;
-    gap: 30px !important;
-}
+    .calc-custom-row {
+        justify-content: flex-start !important;
+        gap: 30px !important;
+    }
 
-.moro-options-wrapper {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    gap: 24px !important;
-    flex: 1 !important;
-    width: auto !important;
-    flex-wrap: nowrap !important;
-    justify-content: flex-start !important;
-}
+    .moro-options-wrapper {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 24px !important;
+        flex: 1 !important;
+        width: auto !important;
+        flex-wrap: nowrap !important;
+        justify-content: flex-start !important;
+    }
 
-.moro-option-item {
-    display: flex !important;
-    align-items: center !important;
-    gap: 6px !important;
-    font-weight: 500;
-    font-size: 0.88rem !important;
-    cursor: pointer;
-    color: var(--text-primary);
-    white-space: nowrap !important;
-}
+    .moro-option-item {
+        display: flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        font-weight: 500;
+        font-size: 0.88rem !important;
+        cursor: pointer;
+        color: var(--text-primary);
+        white-space: nowrap !important;
+    }
 
-.moro-option-item input[type="radio"] {
-    appearance: none !important;
-    -webkit-appearance: none !important;
-    width: 16px !important;
-    height: 16px !important;
-    min-width: 16px !important;
-    min-height: 16px !important;
-    max-width: 16px !important;
-    max-height: 16px !important;
-    flex: 0 0 16px !important;
-    align-self: center !important;
-    border-radius: 50% !important;
-    background-color: var(--bg-container) !important;
-    border: 2px solid var(--text-muted) !important; 
-    margin: 0 !important;
-    padding: 0 !important;
-    box-sizing: border-box !important;
-    cursor: pointer;
-    display: inline-block !important;
-}
+    .moro-option-item input[type="radio"] {
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        width: 16px !important;
+        height: 16px !important;
+        min-width: 16px !important;
+        min-height: 16px !important;
+        max-width: 16px !important;
+        max-height: 16px !important;
+        flex: 0 0 16px !important;
+        align-self: center !important;
+        border-radius: 50% !important;
+        background-color: var(--bg-container) !important;
+        border: 2px solid var(--text-muted) !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
+        cursor: pointer;
+        display: inline-block !important;
+    }
 
-.moro-option-item input[type="radio"]:checked {
-    background-color: var(--brand-primary) !important;
-    border-color: var(--brand-primary) !important;
-    box-shadow: inset 0 0 0 3px var(--bg-container) !important;
-}
-/* Leave Moratorium Period (row 6) on default layout so custom input stays inside bounds */
-.calc-custom-row:nth-child(6) {
-    display: flex !important;
-}
+    .moro-option-item input[type="radio"]:checked {
+        background-color: var(--brand-primary) !important;
+        border-color: var(--brand-primary) !important;
+        box-shadow: inset 0 0 0 3px var(--bg-container) !important;
+    }
 
-/* Target ONLY Part-Payment Strategy (row 7) for custom alignment */
-.calc-custom-row:nth-child(7) {
-    display: flex !important;
-    align-items: center !important;
-    gap: 30px !important;
-    padding: 4px 0 !important;
-}
+    /* Leave Moratorium Period (row 6) on default layout so custom input stays inside bounds */
+    .calc-custom-row:nth-child(6) {
+        display: flex !important;
+    }
 
-.calc-custom-row:nth-child(7) label {
-    flex: 0 0 35% !important;
-    margin: 0 !important;
-}
+    /* Target ONLY Part-Payment Strategy (row 7) for custom alignment */
+    .calc-custom-row:nth-child(7) {
+        display: flex !important;
+        align-items: center !important;
+        gap: 30px !important;
+        padding: 4px 0 !important;
+    }
 
-.calc-custom-row:nth-child(7) .moro-options-wrapper {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    gap: 24px !important;
-    flex: 1 !important;
-    justify-content: flex-start !important;
-}
+    .calc-custom-row:nth-child(7) label {
+        flex: 0 0 35% !important;
+        margin: 0 !important;
+    }
 
-#customMoroMonths {
-    width: 58px !important;
-    height: 34px !important;
-    border-radius: 8px !important;
-    border: 1.5px solid var(--border-base) !important;
-    padding: 0 4px !important;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.88rem !important;
-    text-align: center;
-}
+    .calc-custom-row:nth-child(7) .moro-options-wrapper {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 24px !important;
+        flex: 1 !important;
+        justify-content: flex-start !important;
+    }
 
-details summary::-webkit-details-marker {
-    display: none; 
-}
-details {
-    width: 100%;
-}
-details summary {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    width: 100% !important;
-    cursor: pointer;
-    list-style: none;
-    padding: inherit;
-    box-sizing: border-box;
-    transition: background-color 0.2s ease;
-}
-details summary:hover {
-    background-color: var(--bg-offset);
-    border-radius: 8px;
-}
-details summary::after {
-    content: ' ▼';
-    font-size: 0.8rem;
-    color: var(--text-muted);
-    transition: transform 0.2s ease;
-    margin-left: auto;
-}
-details[open] summary::after {
-    transform: rotate(180deg);
-}
-tr.row-minimized {
-    display: none !important;
-}
+    #customMoroMonths {
+        width: 58px !important;
+        height: 34px !important;
+        border-radius: 8px !important;
+        border: 1.5px solid var(--border-base) !important;
+        padding: 0 4px !important;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.88rem !important;
+        text-align: center;
+    }
+
+    details summary::-webkit-details-marker {
+        display: none;
+    }
+
+    details {
+        width: 100%;
+    }
+
+    details summary {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        width: 100% !important;
+        cursor: pointer;
+        list-style: none;
+        padding: inherit;
+        box-sizing: border-box;
+        transition: background-color 0.2s ease;
+    }
+
+    details summary:hover {
+        background-color: var(--bg-offset);
+        border-radius: 8px;
+    }
+
+    details summary::after {
+        content: ' ▼';
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        transition: transform 0.2s ease;
+        margin-left: auto;
+    }
+
+    details[open] summary::after {
+        transform: rotate(180deg);
+    }
+
+    tr.row-minimized {
+        display: none !important;
+    }
 
 
-/* --------------------------------------------------------------------------
+    /* --------------------------------------------------------------------------
    7. FOOTER SUMMARY BAR & UTILITY TEXT
   -------------------------------------------------------------------------- */
-.loan-summary-footer-bar {
-    margin-top: 25px;
-    background: var(--bg-offset);
-    border: 1.5px solid color-mix(in srgb, var(--brand-primary) 25%, var(--border-base));
-    border-radius: 16px;
-    padding: 24px 28px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.04);
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-    position: sticky;
-    bottom: 15px; 
-    z-index: 15;
-}
+    .loan-summary-footer-bar {
+        margin-top: 25px;
+        background: var(--bg-offset);
+        border: 1.5px solid color-mix(in srgb, var(--brand-primary) 25%, var(--border-base));
+        border-radius: 16px;
+        padding: 24px 28px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.04);
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        position: sticky;
+        bottom: 15px;
+        z-index: 15;
+    }
 
-.summary-grid-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 20px;
-    flex-wrap: wrap;
-}
+    .summary-grid-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
 
-.summary-metric {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    flex: 1;
-    min-width: 160px;
-}
+    .summary-metric {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        flex: 1;
+        min-width: 160px;
+    }
 
-.metric-label {
-    font-size: 0.85rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: var(--text-secondary);
-}
+    .metric-label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-secondary);
+    }
 
-.metric-value {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 1.4rem;
-    font-weight: 700;
-    color: var(--text-primary);
-}
+    .metric-value {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
 
-.summary-divider {
-    height: 1px;
-    background-color: var(--border-base);
-    width: 100%;
-}
+    .summary-divider {
+        height: 1px;
+        background-color: var(--border-base);
+        width: 100%;
+    }
 
-.highlight-tier {
-    background: color-mix(in srgb, var(--brand-primary) 4%, var(--bg-offset));
-    padding: 12px 16px;
-    border-radius: 12px;
-    border: 1.5px dashed color-mix(in srgb, var(--brand-primary) 30%, var(--border-base));
-}
+    .highlight-tier {
+        background: color-mix(in srgb, var(--brand-primary) 4%, var(--bg-offset));
+        padding: 12px 16px;
+        border-radius: 12px;
+        border: 1.5px dashed color-mix(in srgb, var(--brand-primary) 30%, var(--border-base));
+    }
 
-.text-success {
-    color: #10b981 !important; 
-}
+    .text-success {
+        color: #10b981 !important;
+    }
 
-.text-primary {
-    color: var(--brand-primary) !important;
-}
+    .text-primary {
+        color: var(--brand-primary) !important;
+    }
 
     /* --------------------------------------------------------------------------
        Closure Date Tooltip
     -------------------------------------------------------------------------- */
-    
+
     .metric-label-with-info {
         display: inline-flex;
         align-items: center;
         gap: 6px;
     }
-    
+
     .info-tooltip {
         position: relative;
-    
+
         display: inline-flex;
         align-items: center;
         justify-content: center;
-    
+
         width: 22px;
         height: 22px;
-    
+
         border-radius: 50%;
-    
-        background: color-mix(
-            in srgb,
-            var(--brand-primary) 15%,
-            transparent
-        );
-    
-        border: 1px solid color-mix(
-            in srgb,
-            var(--brand-primary) 40%,
-            transparent
-        );
-    
+
+        background: color-mix(in srgb,
+                var(--brand-primary) 15%,
+                transparent);
+
+        border: 1px solid color-mix(in srgb,
+                var(--brand-primary) 40%,
+                transparent);
+
         color: var(--brand-primary);
-    
+
         font-size: 0.85rem;
         font-weight: 500;
         line-height: 1;
-    
+
         cursor: help;
-    
+
         transition: all 0.2s ease;
     }
-    
+
     .info-tooltip:hover {
         transform: scale(1.08);
-    
-        background: color-mix(
-            in srgb,
-            var(--brand-primary) 25%,
-            transparent
-        );
-    
-        box-shadow: 0 0 8px
-            color-mix(
-                in srgb,
+
+        background: color-mix(in srgb,
+                var(--brand-primary) 25%,
+                transparent);
+
+        box-shadow: 0 0 8px color-mix(in srgb,
                 var(--brand-primary) 40%,
-                transparent
-            );
+                transparent);
     }
-    
+
     .tooltip-text {
         visibility: hidden;
         opacity: 0;
-    
+
         position: absolute;
         bottom: 130%;
         left: 50%;
         transform: translateX(-50%);
-    
+
         min-width: 320px;
         max-width: 420px;
-    
+
         background: var(--bg-container);
         color: var(--text-primary);
-    
+
         padding: 12px 14px;
         border-radius: 10px;
         border: 1px solid var(--border-base);
-    
+
         text-align: left;
         white-space: normal;
         line-height: 1.5;
-    
-        box-shadow: 0 8px 24px rgba(0,0,0,0.25);
-    
+
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+
         z-index: 99999;
-    
+
         transition: opacity 0.2s ease;
-    
+
         pointer-events: none;
     }
-    
+
     .info-tooltip:hover .tooltip-text {
         visibility: visible;
         opacity: 1;
     }
 
-    
 
-/* --------------------------------------------------------------------------
+
+    /* --------------------------------------------------------------------------
    8. MEDIA QUERIES (RESPONSIVE)
   -------------------------------------------------------------------------- */
-@media (max-width: 992px) {
-    .plan-toolbar {
-        flex-direction: column;
-        align-items: stretch;
+    @media (max-width: 992px) {
+        .plan-toolbar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .plan-toolbar input,
+        .toolbar-btn {
+            width: 100% !important;
+        }
+
+        .toolbar-actions {
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .post-card.calculation-card {
+            min-width: 100%;
+        }
     }
-    .plan-toolbar input, .toolbar-btn {
-        width: 100% !important;
+
+    @media (max-width: 768px) {
+        .calculator-container {
+            flex-direction: column !important;
+            width: 100% !important;
+            padding: 18px !important;
+            overflow-x: hidden !important;
+        }
+
+        .calc-custom-row,
+        .charge-row {
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            grid-template-columns: 1fr !important;
+        }
+
+        .calc-custom-row label {
+            flex: 0 0 100% !important;
+            margin-bottom: 6px !important;
+        }
+
+        .calc-custom-row input {
+            width: 100% !important;
+        }
+
+        .summary-grid-row {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .summary-metric {
+            width: 100%;
+        }
     }
-    .toolbar-actions {
+
+    /* PREMIUM BASIC COST OVERRIDE CONTROLS */
+
+    .basic-cost-controls {
+        display: flex;
         flex-direction: column;
+        gap: 7px;
+        min-width: 0;
         width: 100%;
     }
-    .post-card.calculation-card {
-        min-width: 100%;
-    }
-}
 
-@media (max-width: 768px) {
-    .calculator-container { 
-        flex-direction: column !important; 
-        width: 100% !important; 
-        padding: 18px !important;
-        overflow-x: hidden !important;
-    }
-    .calc-custom-row, .charge-row { 
-        flex-direction: column !important; 
-        align-items: flex-start !important; 
-        grid-template-columns: 1fr !important;
-    }
-    .calc-custom-row label { 
-        flex: 0 0 100% !important; 
-        margin-bottom: 6px !important; 
-    }
-    .calc-custom-row input {
+    .basic-cost-controls .input-with-icon {
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
         width: 100% !important;
     }
-    .summary-grid-row {
-        flex-direction: column;
-        align-items: stretch;
+
+    /* Premium Auto Button */
+
+    .basic-cost-reset {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        flex-shrink: 0;
+
+        height: 38px;
+        padding: 0 13px;
+
+        border: 1px solid color-mix(in srgb,
+                var(--brand-primary) 35%,
+                var(--border-base));
+
+        border-radius: 9px;
+
+        background: color-mix(in srgb,
+                var(--brand-primary) 7%,
+                var(--bg-container));
+
+        color: var(--brand-primary);
+
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+
+        cursor: pointer;
+        white-space: nowrap;
+
+        transition:
+            background 0.2s ease,
+            border-color 0.2s ease,
+            box-shadow 0.2s ease,
+            transform 0.2s ease;
     }
-    .summary-metric {
-        width: 100%;
+
+    .basic-cost-reset:hover {
+        background: color-mix(in srgb,
+                var(--brand-primary) 13%,
+                var(--bg-container));
+
+        border-color: var(--brand-primary);
+
+        box-shadow: 0 3px 10px color-mix(in srgb, var(--brand-primary) 15%, transparent);
+
+        transform: translateY(-1px);
     }
-}
-/* PREMIUM BASIC COST OVERRIDE CONTROLS */
 
-.basic-cost-controls {
- display: flex;
- flex-direction: column;
- gap: 7px;
- min-width: 0;
- width: 100%;
-}
+    .basic-cost-reset:active {
+        transform: translateY(0);
+    }
 
-.basic-cost-controls .input-with-icon {
- display: flex !important;
- align-items: center !important;
- gap: 8px !important;
- width: 100% !important;
-}
+    .basic-cost-reset:focus-visible {
+        outline: 2px solid var(--brand-primary);
+        outline-offset: 3px;
+    }
 
-/* Premium Auto Button */
+    .auto-icon {
+        font-size: 1.25rem;
+        font-weight: 500;
+        line-height: 1;
+    }
 
-.basic-cost-reset {
- display: inline-flex;
- align-items: center;
- justify-content: center;
- gap: 6px;
- flex-shrink: 0;
+    /* Manual Override Badge */
 
- height: 38px;
- padding: 0 13px;
+    .manual-override-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
 
- border: 1px solid color-mix(
-  in srgb,
-  var(--brand-primary) 35%,
-  var(--border-base)
- );
+        align-self: flex-start;
 
- border-radius: 9px;
+        padding: 4px 9px;
+        border-radius: 6px;
 
- background: color-mix(
-  in srgb,
-  var(--brand-primary) 7%,
-  var(--bg-container)
- );
+        background: color-mix(in srgb,
+                #f59e0b 10%,
+                var(--bg-container));
 
- color: var(--brand-primary);
+        border: 1px solid color-mix(in srgb,
+                #f59e0b 25%,
+                var(--border-base));
 
- font-size: 0.82rem;
- font-weight: 700;
- letter-spacing: 0.2px;
+        color: #b45309;
 
- cursor: pointer;
- white-space: nowrap;
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.2px;
+    }
 
- transition:
-  background 0.2s ease,
-  border-color 0.2s ease,
-  box-shadow 0.2s ease,
-  transform 0.2s ease;
-}
+    .manual-status-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #f59e0b;
+        flex-shrink: 0;
+    }
 
-.basic-cost-reset:hover {
- background: color-mix(
-  in srgb,
-  var(--brand-primary) 13%,
-  var(--bg-container)
- );
+    @media (prefers-color-scheme: dark) {
+        .manual-override-badge {
+            color: #fbbf24;
+        }
+    }
 
- border-color: var(--brand-primary);
+    /* Keep the control usable on narrow screens */
 
- box-shadow: 0 3px 10px
-  color-mix(in srgb, var(--brand-primary) 15%, transparent);
+    @media (max-width: 480px) {
+        .basic-cost-reset {
+            padding: 0 10px;
+            font-size: 0.78rem;
+        }
 
- transform: translateY(-1px);
-}
+        .basic-cost-controls {
+            width: 100%;
+        }
+    }
 
-.basic-cost-reset:active {
- transform: translateY(0);
-}
-
-.basic-cost-reset:focus-visible {
- outline: 2px solid var(--brand-primary);
- outline-offset: 3px;
-}
-
-.auto-icon {
- font-size: 1.25rem;
- font-weight: 500;
- line-height: 1;
-}
-
-/* Manual Override Badge */
-
-.manual-override-badge {
- display: inline-flex;
- align-items: center;
- gap: 6px;
-
- align-self: flex-start;
-
- padding: 4px 9px;
- border-radius: 6px;
-
- background: color-mix(
-  in srgb,
-  #f59e0b 10%,
-  var(--bg-container)
- );
-
- border: 1px solid color-mix(
-  in srgb,
-  #f59e0b 25%,
-  var(--border-base)
- );
-
- color: #b45309;
-
- font-size: 0.72rem;
- font-weight: 600;
- letter-spacing: 0.2px;
-}
-
-.manual-status-dot {
- width: 6px;
- height: 6px;
- border-radius: 50%;
- background: #f59e0b;
- flex-shrink: 0;
-}
-
-@media (prefers-color-scheme: dark) {
- .manual-override-badge {
-  color: #fbbf24;
- }
-}
-
-/* Keep the control usable on narrow screens */
-
-@media (max-width: 480px) {
- .basic-cost-reset {
-  padding: 0 10px;
-  font-size: 0.78rem;
- }
-
- .basic-cost-controls {
-  width: 100%;
- }
-}
     /* GST PANEL ENHANCEMENTS */
 
-.gst-toggle-label {
- display: inline-flex;
- align-items: center;
- gap: 8px;
- cursor: pointer;
- font-size: 0.85rem;
- color: var(--text-secondary);
-}
+    .gst-toggle-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+    }
 
-.gst-panel-divider {
- width: 100%;
- height: 1px;
- background: var(--border-base);
-}
+    .gst-panel-divider {
+        width: 100%;
+        height: 1px;
+        background: var(--border-base);
+    }
 
-.gst-field-description {
- display: flex;
- flex-direction: column;
- gap: 4px;
- max-width: 65%;
-}
+    .gst-field-description {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        max-width: 65%;
+    }
 
-.gst-field-description small {
- font-size: 0.73rem !important;
- font-weight: 400 !important;
- line-height: 1.4 !important;
- color: var(--text-muted) !important;
- font-style: normal !important;
-}
+    .gst-rate-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
 
-.gst-rate-controls {
- display: flex;
- align-items: center;
- gap: 8px;
-}
+    .gst-rate-controls input {
+        width: 85px !important;
+        max-width: 85px !important;
+        text-align: right;
+    }
 
-.gst-rate-controls input {
- width: 85px !important;
- max-width: 85px !important;
- text-align: right;
-}
+    #gstAmountDisplay {
+        width: 140px !important;
+        max-width: 140px !important;
+        text-align: right;
+        font-weight: 700;
+    }
 
-#gstAmountDisplay {
- width: 140px !important;
- max-width: 140px !important;
- text-align: right;
- font-weight: 700;
-}
+    .metro-sub-panel .gst-field-description small,
+    .metro-sub-panel .gst-disclaimer {
+        font-family: inherit;
+        font-size: 0.73rem;
+        font-weight: 400;
+        line-height: 1.4;
+        color: var(--text-muted);
+        font-style: normal;
+    }
 
-.gst-disclaimer {
- margin: 0 !important;
- padding: 0 !important;
- font-size: 0.73rem !important;
- font-weight: 400 !important;
- line-height: 1.4 !important;
- color: var(--text-muted) !important;
- font-style: normal !important;
-}
+    .metro-sub-panel .gst-disclaimer {
+        margin: 0;
+        padding: 0;
+    }
 
-#gstManualBadge {
- align-self: flex-end;
-}
+    #gstManualBadge {
+        align-self: flex-end;
+    }
+
     .gst-section-heading {
- display: flex !important;
- justify-content: flex-start !important;
- align-items: center !important;
- padding-bottom: 10px;
- border-bottom: 1px solid var(--border-base);
- margin-bottom: 4px;
-}
+        display: flex !important;
+        justify-content: flex-start !important;
+        align-items: center !important;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border-base);
+        margin-bottom: 4px;
+    }
 
-.gst-section-heading span {
- font-size: 0.85rem;
- font-weight: 700;
- color: var(--text-primary);
- letter-spacing: 0.2px;
-}
+    .gst-section-heading span {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        letter-spacing: 0.2px;
+    }
 
-@media (max-width: 480px) {
- .gst-field-description {
-  max-width: 55%;
- }
+    @media (max-width: 480px) {
+        .gst-field-description {
+            max-width: 55%;
+        }
 
- .gst-rate-controls {
-  flex-wrap: wrap;
-  justify-content: flex-end;
- }
-}
+        .gst-rate-controls {
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+    }
 
+    /* STICKY PROPERTY COST SUMMARY */
+
+    .property-cost-sticky-summary {
+        position: sticky;
+        top: 12px;
+        z-index: 25;
+
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+
+        padding: 14px 18px;
+        margin-bottom: 22px;
+
+        background: var(--bg-offset);
+        border: 1px solid var(--border-base);
+        border-radius: 12px;
+
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    .property-cost-summary-text {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .property-cost-summary-label {
+        font-size: 0.73rem;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+    }
+
+    .property-cost-sticky-summary #totalPropertyCost {
+        width: 100%;
+        padding: 0;
+        border: none;
+        background: transparent;
+        color: var(--brand-primary);
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 1.45rem;
+        font-weight: 700;
+        cursor: default;
+        box-shadow: none;
+    }
+
+    .property-cost-summary-icon {
+        font-size: 1.6rem;
+        flex-shrink: 0;
+    }
+
+    @media (max-width: 480px) {
+        .property-cost-sticky-summary {
+            padding: 12px 14px;
+            gap: 10px;
+        }
+
+        .property-cost-sticky-summary #totalPropertyCost {
+            font-size: 1.2rem;
+        }
+    }
 </style>
