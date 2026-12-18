@@ -85,6 +85,7 @@ document.addEventListener('DOMContentLoaded', () => {
             input.addEventListener('input', updateToolbarButtonStates);
         }
     });
+    
     const gstRateInput = document.getElementById('gstRateInput');
     const resetGSTBtn = document.getElementById('resetGSTBtn');
         gstRateInput.addEventListener('change', () => {
@@ -110,7 +111,6 @@ document.addEventListener('DOMContentLoaded', () => {
             calculateTotalPropertyCost();
             runCalculation();
         });
-    }
 
     if (resetGSTBtn) {
         resetGSTBtn.addEventListener('click', () => {
