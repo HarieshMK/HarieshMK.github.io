@@ -154,6 +154,26 @@ permalink: /calculators/clhl/
                             </p>
                         </div>
 
+                        <!-- Additional Charges Summary -->
+                        <div class="extra-charges-summary" aria-label="Additional Property Charges Summary">
+
+                            <div class="extra-summary-item">
+                                <span>Total Charges</span>
+                                <strong id="extraChargesBaseTotal">₹ 0</strong>
+                            </div>
+
+                            <div class="extra-summary-item">
+                                <span>Additional GST</span>
+                                <strong id="extraChargesGSTTotal">₹ 0</strong>
+                            </div>
+
+                            <div class="extra-summary-item extra-summary-grand-total">
+                                <span>Total Including GST</span>
+                                <strong id="extraChargesGrandTotal">₹ 0</strong>
+                            </div>
+
+                        </div>
+
                         <div class="extra-charges-column-headings">
                             <span>Charge Details</span>
                             <span>Amount (₹)</span>
@@ -1835,305 +1855,297 @@ permalink: /calculators/clhl/
    ADDITIONAL PROPERTY CHARGES
    ========================================================== */
 
-.extra-charges-section {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+    .extra-charges-section {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
 
-    margin-top: 10px;
-    padding-top: 20px;
+        margin-top: 10px;
+        padding-top: 20px;
 
-    border-top: 1px solid var(--border-base);
-}
-
-/* Section heading */
-
-.extra-charges-header {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-}
-
-.extra-charges-header h4 {
-    margin: 0;
-    font-size: 1rem;
-    font-weight: 700;
-    color: var(--text-primary);
-}
-
-.extra-charges-header p {
-    margin: 0;
-    font-size: 0.75rem;
-    line-height: 1.5;
-    color: var(--text-muted);
-}
-
-/* Column headings */
-
-.extra-charges-column-headings {
-    display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 40px;
-    gap: 10px;
-
-    padding: 0 12px;
-}
-
-.extra-charges-column-headings span {
-    font-size: 0.72rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-    color: var(--text-secondary);
-}
-
-/* Charge cards container */
-
-.extra-charges-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-/* Individual charge card */
-
-.extra-charge-card {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-
-    padding: 14px;
-
-    background: var(--bg-offset);
-    border: 1px solid var(--border-base);
-    border-radius: 12px;
-
-    transition:
-        border-color 0.2s ease,
-        box-shadow 0.2s ease,
-        background-color 0.2s ease;
-}
-
-.extra-charge-card:hover {
-    border-color: color-mix(
-        in srgb,
-        var(--brand-primary) 30%,
-        var(--border-base)
-    );
-
-    background-color: color-mix(
-        in srgb,
-        var(--brand-primary) 3%,
-        var(--bg-offset)
-    );
-
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
-}
-
-/* First row: Name, Amount, Delete */
-
-.extra-charge-primary-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 40px;
-    align-items: center;
-    gap: 10px;
-}
-
-.extra-charge-primary-row input {
-    width: 100%;
-    min-width: 0;
-    height: 42px;
-    padding: 0 12px;
-
-    background: var(--bg-container);
-    color: var(--brand-primary);
-    border: 1.5px solid var(--border-base);
-    border-radius: 8px;
-
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.9rem;
-    font-weight: 600;
-
-    box-sizing: border-box;
-}
-
-.extra-charge-primary-row input:focus {
-    outline: none;
-    border-color: var(--brand-primary);
-    box-shadow: 0 0 0 3px color-mix(
-        in srgb,
-        var(--brand-primary) 12%,
-        transparent
-    );
-}
-
-/* Delete button */
-
-.extra-charge-primary-row .btn-delete {
-    width: 36px;
-    height: 36px;
-
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    background: transparent;
-    color: var(--color-danger);
-    border: 1px solid transparent;
-    border-radius: 8px;
-
-    cursor: pointer;
-    transition: background-color 0.2s ease;
-}
-
-.extra-charge-primary-row .btn-delete:hover {
-    background: color-mix(
-        in srgb,
-        var(--color-danger) 10%,
-        transparent
-    );
-}
-
-/* Second row: GST, Financing, Final Amount */
-
-.extra-charge-secondary-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(100px, 0.9fr);
-    align-items: end;
-    gap: 12px;
-}
-
-.extra-charge-field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 0;
-}
-
-.extra-charge-field > label,
-.extra-charge-field > .field-label {
-    font-size: 0.72rem;
-    font-weight: 600;
-    color: var(--text-secondary);
-}
-
-/* GST dropdown */
-
-.extra-charge-gst-select {
-    width: 100%;
-    min-width: 0;
-    height: 38px;
-    padding: 0 8px;
-
-    background: var(--bg-container);
-    color: var(--text-primary);
-    border: 1.5px solid var(--border-base);
-    border-radius: 8px;
-
-    font-size: 0.8rem;
-    cursor: pointer;
-}
-
-/* Custom GST input, shown only when required */
-
-.extra-charge-custom-gst {
-    width: 75px;
-    height: 38px;
-    padding: 0 8px;
-
-    background: var(--bg-container);
-    color: var(--brand-primary);
-    border: 1.5px solid var(--border-base);
-    border-radius: 8px;
-
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.85rem;
-}
-
-/* Financing checkbox */
-
-.extra-charge-loan-option {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 38px;
-
-    font-size: 0.8rem;
-    color: var(--text-primary);
-    cursor: pointer;
-}
-
-/* Calculated final amount */
-
-.extra-charge-final-amount {
-    min-height: 38px;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.95rem;
-    font-weight: 700;
-    color: var(--brand-primary);
-}
-
-/* GST explanatory note */
-
-.extra-charges-note {
-    margin: 0;
-    padding: 10px 12px;
-
-    background: var(--bg-offset);
-    border-radius: 8px;
-
-    font-size: 0.73rem;
-    line-height: 1.5;
-    color: var(--text-muted);
-}
-
-/* Responsive layout */
-
-@media (max-width: 768px) {
-    .extra-charges-column-headings {
-        display: none;
+        border-top: 1px solid var(--border-base);
     }
+
+    /* Section heading */
+
+    .extra-charges-header {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .extra-charges-header h4 {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .extra-charges-header p {
+        margin: 0;
+        font-size: 0.75rem;
+        line-height: 1.5;
+        color: var(--text-muted);
+    }
+
+    /* Column headings */
+
+    .extra-charges-column-headings {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 40px;
+        gap: 10px;
+
+        padding: 0 12px;
+    }
+
+    .extra-charges-column-headings span {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        color: var(--text-secondary);
+    }
+
+    /* Charge cards container */
+
+    .extra-charges-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    /* Individual charge card */
+
+    .extra-charge-card {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+
+        padding: 14px;
+
+        background: var(--bg-offset);
+        border: 1px solid var(--border-base);
+        border-radius: 12px;
+
+        transition:
+            border-color 0.2s ease,
+            box-shadow 0.2s ease,
+            background-color 0.2s ease;
+    }
+
+    .extra-charge-card:hover {
+        border-color: color-mix(in srgb,
+                var(--brand-primary) 30%,
+                var(--border-base));
+
+        background-color: color-mix(in srgb,
+                var(--brand-primary) 3%,
+                var(--bg-offset));
+
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+    }
+
+    /* First row: Name, Amount, Delete */
 
     .extra-charge-primary-row {
-        grid-template-columns: minmax(0, 1fr) 40px;
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 40px;
+        align-items: center;
+        gap: 10px;
     }
 
-    .extra-charge-primary-row .charge-name {
-        grid-column: 1;
+    .extra-charge-primary-row input {
+        width: 100%;
+        min-width: 0;
+        height: 42px;
+        padding: 0 12px;
+
+        background: var(--bg-container);
+        color: var(--brand-primary);
+        border: 1.5px solid var(--border-base);
+        border-radius: 8px;
+
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.9rem;
+        font-weight: 600;
+
+        box-sizing: border-box;
     }
 
-    .extra-charge-primary-row .charge-amount {
-        grid-column: 1;
+    .extra-charge-primary-row input:focus {
+        outline: none;
+        border-color: var(--brand-primary);
+        box-shadow: 0 0 0 3px color-mix(in srgb,
+                var(--brand-primary) 12%,
+                transparent);
     }
+
+    /* Delete button */
 
     .extra-charge-primary-row .btn-delete {
-        grid-column: 2;
-        grid-row: 1 / 3;
+        width: 36px;
+        height: 36px;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        background: transparent;
+        color: var(--color-danger);
+        border: 1px solid transparent;
+        border-radius: 8px;
+
+        cursor: pointer;
+        transition: background-color 0.2s ease;
     }
+
+    .extra-charge-primary-row .btn-delete:hover {
+        background: color-mix(in srgb,
+                var(--color-danger) 10%,
+                transparent);
+    }
+
+    /* Second row: GST, Financing, Final Amount */
 
     .extra-charge-secondary-row {
-        grid-template-columns: 1fr 1fr;
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(100px, 0.9fr);
+        align-items: end;
+        gap: 12px;
     }
 
-    .extra-charge-final-field {
-        grid-column: 1 / -1;
+    .extra-charge-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
     }
+
+    .extra-charge-field>label,
+    .extra-charge-field>.field-label {
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+
+    /* GST dropdown */
+
+    .extra-charge-gst-select {
+        width: 100%;
+        min-width: 0;
+        height: 38px;
+        padding: 0 8px;
+
+        background: var(--bg-container);
+        color: var(--text-primary);
+        border: 1.5px solid var(--border-base);
+        border-radius: 8px;
+
+        font-size: 0.8rem;
+        cursor: pointer;
+    }
+
+    /* Custom GST input, shown only when required */
+
+    .extra-charge-custom-gst {
+        width: 75px;
+        height: 38px;
+        padding: 0 8px;
+
+        background: var(--bg-container);
+        color: var(--brand-primary);
+        border: 1.5px solid var(--border-base);
+        border-radius: 8px;
+
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.85rem;
+    }
+
+    /* Financing checkbox */
+
+    .extra-charge-loan-option {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 38px;
+
+        font-size: 0.8rem;
+        color: var(--text-primary);
+        cursor: pointer;
+    }
+
+    /* Calculated final amount */
 
     .extra-charge-final-amount {
-        justify-content: flex-start;
-    }
-}
+        min-height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
 
-@media (max-width: 480px) {
-    .extra-charge-secondary-row {
-        grid-template-columns: 1fr;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--brand-primary);
     }
 
-    .extra-charge-final-field {
-        grid-column: auto;
+    /* GST explanatory note */
+
+    .extra-charges-note {
+        margin: 0;
+        padding: 10px 12px;
+
+        background: var(--bg-offset);
+        border-radius: 8px;
+
+        font-size: 0.73rem;
+        line-height: 1.5;
+        color: var(--text-muted);
     }
-}
+
+    /* Responsive layout */
+
+    @media (max-width: 768px) {
+        .extra-charges-column-headings {
+            display: none;
+        }
+
+        .extra-charge-primary-row {
+            grid-template-columns: minmax(0, 1fr) 40px;
+        }
+
+        .extra-charge-primary-row .charge-name {
+            grid-column: 1;
+        }
+
+        .extra-charge-primary-row .charge-amount {
+            grid-column: 1;
+        }
+
+        .extra-charge-primary-row .btn-delete {
+            grid-column: 2;
+            grid-row: 1 / 3;
+        }
+
+        .extra-charge-secondary-row {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .extra-charge-final-field {
+            grid-column: 1 / -1;
+        }
+
+        .extra-charge-final-amount {
+            justify-content: flex-start;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .extra-charge-secondary-row {
+            grid-template-columns: 1fr;
+        }
+
+        .extra-charge-final-field {
+            grid-column: auto;
+        }
+    }
 </style>
