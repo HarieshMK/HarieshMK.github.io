@@ -31,10 +31,6 @@ permalink: /calculators/clhl/
 
                         <input type="text" id="totalPropertyCost" readonly value="₹ 0" aria-label="Total Property Cost">
                     </div>
-
-                    <span class="property-cost-summary-icon" aria-hidden="true">
-                        🏠
-                    </span>
                 </div>
 
                 <div class="calc-grid-layout" id="propertyProfileContainer">
@@ -138,10 +134,10 @@ permalink: /calculators/clhl/
                                 aria-label="Calculated GST amount">
                         </div>
 
-                        <p class="gst-disclaimer">
+                        <small class="gst-disclaimer">
                             Estimated GST for an under-construction residential property.
-                            Confirm the applicable rate and taxable value with your builder.
-                        </p>
+                            Confirm the applicable rate and taxable value with your builder and update manually if required.
+                        </small>
 
                     </div>
 
@@ -579,12 +575,12 @@ permalink: /calculators/clhl/
         color: var(--brand-primary) !important;
     }
 
-    .metro-sub-panel>div {
-        display: flex !important;
-        align-items: center !important;
-        justify-content: space-between !important;
-        gap: 15px !important;
-    }
+    ..metro-sub-panel > div:not(.manual-override-badge) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
 
     .metro-sub-panel input[type="number"],
     .metro-sub-panel input {
@@ -1680,7 +1676,8 @@ permalink: /calculators/clhl/
     }
 
     .metro-sub-panel .gst-field-description small,
-    .metro-sub-panel .gst-disclaimer {
+    .metro-sub-panel small.gst-disclaimer {
+        display: block;
         font-family: inherit;
         font-size: 0.73rem;
         font-weight: 400;
@@ -1748,13 +1745,6 @@ permalink: /calculators/clhl/
     }
 
     .property-cost-summary-text {
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-        min-width: 0;
-        flex: 1;
-    }
-
     .property-cost-summary-label {
         font-size: 0.73rem;
         font-weight: 700;
@@ -1767,6 +1757,7 @@ permalink: /calculators/clhl/
         width: 100%;
         padding: 0;
         border: none;
+        text-align: center;
         background: transparent;
         color: var(--brand-primary);
         font-family: 'JetBrains Mono', monospace;
@@ -1791,4 +1782,29 @@ permalink: /calculators/clhl/
             font-size: 1.2rem;
         }
     }
+
+    /* GST PANEL HOVER EFFECT */
+
+.metro-sub-panel {
+    transition:
+        border-color 0.2s ease,
+        background-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.metro-sub-panel:hover {
+    border-color: color-mix(
+        in srgb,
+        var(--brand-primary) 35%,
+        var(--border-base)
+    );
+
+    background-color: color-mix(
+        in srgb,
+        var(--brand-primary) 4%,
+        var(--bg-container)
+    );
+
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+}
 </style>
