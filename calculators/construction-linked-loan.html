@@ -575,7 +575,7 @@ permalink: /calculators/clhl/
         color: var(--brand-primary) !important;
     }
 
-    ..metro-sub-panel > div:not(.manual-override-badge) {
+    .metro-sub-panel > div:not(.manual-override-badge) {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1745,6 +1745,15 @@ permalink: /calculators/clhl/
     }
 
     .property-cost-summary-text {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 5px;
+        min-width: 0;
+        flex: 1;
+    }
+    
     .property-cost-summary-label {
         font-size: 0.73rem;
         font-weight: 700;
