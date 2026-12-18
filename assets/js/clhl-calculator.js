@@ -126,11 +126,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const carpetAreaInput = document.getElementById('carpetArea');
 
     if (carpetAreaInput) {
-        carpetAreaInput.addEventListener('input', () => {
-            calculateTotalPropertyCost();
-            runCalculation();
-        });
-    }
+    carpetAreaInput.addEventListener('input', () => {
+        resetGSTToAutomatic();
+
+        calculateTotalPropertyCost();
+        runCalculation();
+    });
+}
 
     updateToolbarButtonStates();
 
@@ -156,14 +158,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Detect manual Basic Cost entry.
     if (basicCost) {
-        basicCost.addEventListener('input', () => {
-            basicCost.dataset.manual = 'true';
+    basicCost.addEventListener('input', () => {
+        basicCost.dataset.manual = 'true';
 
-            updateBasicCostOverrideUI();
-            calculateTotalPropertyCost();
-            runCalculation();
-        });
-    }
+        // Changing Basic Cost affects GST eligibility.
+        resetGSTToAutomatic();
+
+        updateBasicCostOverrideUI();
+        calculateTotalPropertyCost();
+        runCalculation();
+    });
+}
 
     // Restore automatic calculation when requested.
     if (resetBasicCostBtn) {
@@ -415,14 +420,32 @@ function getSuggestedGSTRate() {
     return isAffordable ? 1 : 5;
 }
 
+function resetGSTToAutomatic() {
+    const gstInput = document.getElementById('gstRateInput');
+    if (!gstInput) return;
+
+    gstInput.dataset.manual = 'false';
+
+    updateGSTRateAuto();
+    updateGSTOverrideUI();
+}
+
 // ---> STANDALONE GLOBAL FUNCTION <---
 function updateDefaultGST() {
     const gstInput = document.getElementById('gstRateInput');
 
-    if (gstInput && gstInput.dataset.manual !== 'true') {
-        updateGSTRateAuto();
-    }
+    if (!gstInput) return;
 
+    // Metro selection takes priority over a manual GST override.
+    gstInput.dataset.manual = 'false';
+
+    // Recalculate using the updated Metro selection.
+    updateGSTRateAuto();
+
+    // Hide Custom Rate and Auto controls.
+    updateGSTOverrideUI();
+
+    // Refresh property cost and dependent calculations.
     calculateTotalPropertyCost();
     runCalculation();
 }
@@ -444,9 +467,9 @@ function updateGSTOverrideUI() {
         badge.style.display = isManual ? 'inline-flex' : 'none';
     }
 
-    gstInput.title = isManual ?
-        'Custom GST rate entered' :
-        'Automatically suggested GST rate';
+    gstInput.title = isManual
+        ? 'Custom GST rate entered'
+        : 'Automatically suggested GST rate';
 }
 
 function auditLoanMath(scheduleData, initialLoanAmount, annualInterestRate) {
@@ -549,6 +572,7 @@ function updateBasicCost() {
 
     if (!superArea || !pricePerSqft || !basicCost) return;
 
+    const previousBasicCost = parseFloat(basicCost.value) || 0;
     const isManual = basicCost.dataset.manual === 'true';
 
     if (!isManual) {
@@ -558,8 +582,14 @@ function updateBasicCost() {
         basicCost.value = Math.round(area * rate * 100) / 100;
     }
 
+    const newBasicCost = parseFloat(basicCost.value) || 0;
+
+    // Reset GST only when the effective Basic Cost changes.
+    if (Math.abs(newBasicCost - previousBasicCost) > 0.001) {
+        resetGSTToAutomatic();
+    }
+
     updateBasicCostOverrideUI();
-    updateGSTRateAuto();
     calculateTotalPropertyCost();
     runCalculation();
 }
