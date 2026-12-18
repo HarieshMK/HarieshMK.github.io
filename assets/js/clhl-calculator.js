@@ -18,7 +18,8 @@ document.addEventListener('DOMContentLoaded', () => {
             window.baselineLockedEmi = undefined;
             // Give the browser a microtask tick to render the loading screen
             setTimeout(() => {
-                try { if (typeof runCalculation === 'function') {
+                try {
+                    if (typeof runCalculation === 'function') {
                         runCalculation();
                     }
                 } finally {
@@ -27,7 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }, 20);
         });
     });
-    
+
     ['loanAmount', 'interestRate', 'tenureYears'].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
@@ -36,7 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
     });
-    
+
     function showLoadingOverlay(message) {
         let overlay = document.getElementById('calc-loading-overlay');
         if (!overlay) {
@@ -53,13 +54,13 @@ document.addEventListener('DOMContentLoaded', () => {
         overlay.innerHTML = `<div style="background: #1e293b; padding: 12px 20px; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">${message}</div>`;
         overlay.style.display = 'flex';
     }
-    
+
     function hideLoadingOverlay() {
         const overlay = document.getElementById('calc-loading-overlay');
         if (overlay) {
             overlay.style.display = 'none';
         }
-}
+    }
     // Global listener for date inputs to restrict year length to 4 digits
     document.addEventListener('input', (event) => {
         if (event.target && event.target.type === 'date') {
@@ -70,53 +71,66 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
     });
-    
+
     function debounce(func, wait) {
-    let timeout;
-    return function(...args) {
-        clearTimeout(timeout);
-        timeout = setTimeout(() => func.apply(this, args), wait);
-    };
-}
+        let timeout;
+        return function (...args) {
+            clearTimeout(timeout);
+            timeout = setTimeout(() => func.apply(this, args), wait);
+        };
+    }
 
     [fromInput, toInput, amtInput].forEach(input => {
         if (input) {
             input.addEventListener('input', updateToolbarButtonStates);
         }
     });
-const gstRateInput = document.getElementById('gstRateInput');
-const resetGSTBtn = document.getElementById('resetGSTBtn');
+    const gstRateInput = document.getElementById('gstRateInput');
+    const resetGSTBtn = document.getElementById('resetGSTBtn');
+        gstRateInput.addEventListener('change', () => {
+            const enteredRate = Number(gstRateInput.value);
+            const suggestedRate = getSuggestedGSTRate();
 
-if (gstRateInput) {
- gstRateInput.addEventListener('input', () => {
-  gstRateInput.dataset.manual = 'true';
+            if (
+                gstRateInput.value.trim() === '' ||
+                !Number.isFinite(enteredRate) ||
+                enteredRate < 0 ||
+                enteredRate > 100
+            ) {
+                gstRateInput.value = suggestedRate;
+                gstRateInput.dataset.manual = 'false';
+            } else {
+                gstRateInput.dataset.manual =
+                    Math.abs(enteredRate - suggestedRate) < 0.000001 ?
+                    'false' :
+                    'true';
+            }
 
-  updateGSTOverrideUI();
-  calculateTotalPropertyCost();
-  runCalculation();
- });
-}
+            updateGSTOverrideUI();
+            calculateTotalPropertyCost();
+            runCalculation();
+        });
+    }
 
-if (resetGSTBtn) {
- resetGSTBtn.addEventListener('click', () => {
-  if (!gstRateInput) return;
+    if (resetGSTBtn) {
+        resetGSTBtn.addEventListener('click', () => {
+            if (!gstRateInput) return;
 
-  gstRateInput.dataset.manual = 'false';
+            gstRateInput.dataset.manual = 'false';
+            updateGSTRateAuto();
+            calculateTotalPropertyCost();
+            runCalculation();
+        });
+    }
 
-  updateGSTRateAuto();
-  calculateTotalPropertyCost();
-  runCalculation();
- });
-}
+    const carpetAreaInput = document.getElementById('carpetArea');
 
-const carpetAreaInput = document.getElementById('carpetArea');
-
-if (carpetAreaInput) {
- carpetAreaInput.addEventListener('input', () => {
-  calculateTotalPropertyCost();
-  runCalculation();
- });
-}
+    if (carpetAreaInput) {
+        carpetAreaInput.addEventListener('input', () => {
+            calculateTotalPropertyCost();
+            runCalculation();
+        });
+    }
 
     updateToolbarButtonStates();
 
@@ -125,7 +139,7 @@ if (carpetAreaInput) {
             customRadio.checked = true;
             customRadio.dispatchEvent(new Event('change'));
         });
-        
+
         customMonthsInput.addEventListener('input', () => {
             customRadio.checked = true;
         });
@@ -133,35 +147,35 @@ if (carpetAreaInput) {
 
     const resetBasicCostBtn = document.getElementById('resetBasicCostBtn');
 
-// Recalculate when area or rate changes, unless manually overridden.
-if (superArea && pricePerSqft) {
- [superArea, pricePerSqft].forEach(el => {
-  el.addEventListener('input', updateBasicCost);
- });
-}
+    // Recalculate when area or rate changes, unless manually overridden.
+    if (superArea && pricePerSqft) {
+        [superArea, pricePerSqft].forEach(el => {
+            el.addEventListener('input', updateBasicCost);
+        });
+    }
 
-// Detect manual Basic Cost entry.
-if (basicCost) {
- basicCost.addEventListener('input', () => {
-  basicCost.dataset.manual = 'true';
+    // Detect manual Basic Cost entry.
+    if (basicCost) {
+        basicCost.addEventListener('input', () => {
+            basicCost.dataset.manual = 'true';
 
-  updateBasicCostOverrideUI();
-  calculateTotalPropertyCost();
-  runCalculation();
- });
-}
+            updateBasicCostOverrideUI();
+            calculateTotalPropertyCost();
+            runCalculation();
+        });
+    }
 
-// Restore automatic calculation when requested.
-if (resetBasicCostBtn) {
- resetBasicCostBtn.addEventListener('click', () => {
-  basicCost.dataset.manual = 'false';
+    // Restore automatic calculation when requested.
+    if (resetBasicCostBtn) {
+        resetBasicCostBtn.addEventListener('click', () => {
+            basicCost.dataset.manual = 'false';
 
-  updateBasicCostOverrideUI();
-  updateBasicCost();
- });
-}
-    
-    if(loanAmountInput) {
+            updateBasicCostOverrideUI();
+            updateBasicCost();
+        });
+    }
+
+    if (loanAmountInput) {
         loanAmountInput.addEventListener('input', () => {
             loanAmountInput.dataset.manual = 'true';
             runCalculation();
@@ -170,7 +184,7 @@ if (resetBasicCostBtn) {
 
     const addChargeBtn = document.getElementById('addChargeBtn');
     const container = document.getElementById('extraChargesContainer');
-    
+
     if (addChargeBtn && container) {
         addChargeBtn.addEventListener('click', () => {
             const newRow = createRow('', '', false);
@@ -179,23 +193,23 @@ if (resetBasicCostBtn) {
             runCalculation();
         });
     }
-    
-// --- HOOK RANGE TOOLBAR BUTTONS ---
-const applyRangeBtn = document.getElementById('applyRangeBtn');
-const copyAccruedRangeBtn = document.getElementById('copyAccruedRangeBtn');
-const clearRangeBtn = document.getElementById('clearRangeBtn');
 
-if (applyRangeBtn) {
-    applyRangeBtn.addEventListener('click', handleApplyRange);
-}
+    // --- HOOK RANGE TOOLBAR BUTTONS ---
+    const applyRangeBtn = document.getElementById('applyRangeBtn');
+    const copyAccruedRangeBtn = document.getElementById('copyAccruedRangeBtn');
+    const clearRangeBtn = document.getElementById('clearRangeBtn');
 
-if (copyAccruedRangeBtn) {
-    copyAccruedRangeBtn.addEventListener('click', handleCopyAccrued);
-}
+    if (applyRangeBtn) {
+        applyRangeBtn.addEventListener('click', handleApplyRange);
+    }
 
-if (clearRangeBtn) {
-    clearRangeBtn.addEventListener('click', handleClearRange);
-}
+    if (copyAccruedRangeBtn) {
+        copyAccruedRangeBtn.addEventListener('click', handleCopyAccrued);
+    }
+
+    if (clearRangeBtn) {
+        clearRangeBtn.addEventListener('click', handleClearRange);
+    }
     const addBtn = document.getElementById('addRowBtn');
     const addMilestoneBtn = document.getElementById('addMilestoneBtn');
     document.querySelectorAll('input[name="moroType"]').forEach(radio => {
@@ -206,19 +220,19 @@ if (clearRangeBtn) {
     });
 
     const allInputs = [
-        'interestRate', 'tenureYears', 
+        'interestRate', 'tenureYears',
         'loanStartDate', 'emiStartDate', 'customMoroMonths'
     ];
 
-   allInputs.forEach(id => {
+    allInputs.forEach(id => {
         const el = document.getElementById(id);
         if (el) {
             el.addEventListener('input', debounce(runCalculation, 300));
         }
     });
-    
-    if(addBtn) addBtn.addEventListener('click', () => addRow());
-    if(addMilestoneBtn) addMilestoneBtn.addEventListener('click', () => createMilestoneRow());
+
+    if (addBtn) addBtn.addEventListener('click', () => addRow());
+    if (addMilestoneBtn) addMilestoneBtn.addEventListener('click', () => createMilestoneRow());
 
     // 1. Hook Undo Button Click
     const undoBtn = document.getElementById('undoBtn');
@@ -227,7 +241,9 @@ if (clearRangeBtn) {
             if (undoStack.length === 0) return;
 
             const previousState = undoStack.pop();
-            window.loadedPlannedEmis = { ...previousState };
+            window.loadedPlannedEmis = {
+                ...previousState
+            };
 
             const rows = document.querySelectorAll('#loanPlanBody tr');
             rows.forEach((row, idx) => {
@@ -256,7 +272,7 @@ if (clearRangeBtn) {
                 if (!window.loadedPlannedEmis) window.loadedPlannedEmis = {};
                 const row = e.target.closest('tr');
                 const monthIdx = parseInt(row.dataset.month, 10);
-                
+
                 window.loadedPlannedEmis[monthIdx] = parseFloat(e.target.value) || 0;
                 if (typeof runCalculation === 'function') {
                     runCalculation();
@@ -264,16 +280,16 @@ if (clearRangeBtn) {
             }
         });
     }
-    
-if (typeof handleMoratoriumUI === 'function') handleMoratoriumUI();
-    
-updateBasicCostOverrideUI();
-updateGSTOverrideUI();
-calculateTotalPropertyCost();
 
-if (typeof loadCalculatorDataFromSupabase === 'function') {
- loadCalculatorDataFromSupabase();
-}
+    if (typeof handleMoratoriumUI === 'function') handleMoratoriumUI();
+
+    updateBasicCostOverrideUI();
+    updateGSTOverrideUI();
+    calculateTotalPropertyCost();
+
+    if (typeof loadCalculatorDataFromSupabase === 'function') {
+        loadCalculatorDataFromSupabase();
+    }
 
     document.addEventListener('click', (e) => {
         if (!e.target.matches('.btn-dots')) {
@@ -302,8 +318,13 @@ if (typeof loadCalculatorDataFromSupabase === 'function') {
                 return;
             }
 
-            const { data: { user }, error: userError } = await activeSupabase.auth.getUser();
-            
+            const {
+                data: {
+                    user
+                },
+                error: userError
+            } = await activeSupabase.auth.getUser();
+
             if (userError || !user) {
                 alert("Oops, we don't know who you are, can you please sign in with your account so that we know where to put your numbers? 🏠✍️");
                 return;
@@ -337,77 +358,101 @@ if (typeof loadCalculatorDataFromSupabase === 'function') {
 });
 // Cleaned up updateGSTRateAuto function
 function updateGSTRateAuto() {
- const gstInput = document.getElementById('gstRateInput');
- if (!gstInput) return;
+    const gstInput = document.getElementById('gstRateInput');
+    if (!gstInput) return;
 
- // Preserve user-entered GST rates.
- if (gstInput.dataset.manual === 'true') {
-  updateGSTOverrideUI();
-  return;
- }
+    // Preserve user-entered GST rates.
+    if (gstInput.dataset.manual === 'true') {
+        updateGSTOverrideUI();
+        return;
+    }
 
- const carpetAreaSqFt =
-  parseFloat(document.getElementById('carpetArea')?.value) || 0;
+    const carpetAreaSqFt =
+        parseFloat(document.getElementById('carpetArea')?.value) || 0;
 
- const carpetAreaSqM = carpetAreaSqFt / 10.7639104167;
+    const carpetAreaSqM = carpetAreaSqFt / 10.7639104167;
 
- const basicCost =
-  parseFloat(document.getElementById('basicCost')?.value) || 0;
+    const basicCost =
+        parseFloat(document.getElementById('basicCost')?.value) || 0;
 
- const isMetro =
-  document.getElementById('isMetroToggle')?.checked || false;
+    const isMetro =
+        document.getElementById('isMetroToggle')?.checked || false;
 
- const areaLimit = isMetro ? 60 : 90;
- const valueLimit = 4500000;
+    const areaLimit = isMetro ? 60 : 90;
+    const valueLimit = 4500000;
 
- const isAffordable =
-  carpetAreaSqM > 0 &&
-  carpetAreaSqM <= areaLimit &&
-  basicCost > 0 &&
-  basicCost <= valueLimit;
+    const isAffordable =
+        carpetAreaSqM > 0 &&
+        carpetAreaSqM <= areaLimit &&
+        basicCost > 0 &&
+        basicCost <= valueLimit;
 
- gstInput.value = isAffordable ? 1 : 5;
+    gstInput.value = isAffordable ? 1 : 5;
 
- updateGSTOverrideUI();
+    updateGSTOverrideUI();
+}
+
+function getSuggestedGSTRate() {
+    const carpetAreaSqFt =
+        parseFloat(document.getElementById('carpetArea')?.value) || 0;
+
+    const carpetAreaSqM = carpetAreaSqFt / 10.7639104167;
+
+    const basicCost =
+        parseFloat(document.getElementById('basicCost')?.value) || 0;
+
+    const isMetro =
+        document.getElementById('isMetroToggle')?.checked || false;
+
+    const areaLimit = isMetro ? 60 : 90;
+
+    const isAffordable =
+        carpetAreaSqM > 0 &&
+        carpetAreaSqM <= areaLimit &&
+        basicCost > 0 &&
+        basicCost <= 4500000;
+
+    return isAffordable ? 1 : 5;
 }
 
 // ---> STANDALONE GLOBAL FUNCTION <---
 function updateDefaultGST() {
- const gstInput = document.getElementById('gstRateInput');
+    const gstInput = document.getElementById('gstRateInput');
 
- if (gstInput && gstInput.dataset.manual !== 'true') {
-  updateGSTRateAuto();
- }
+    if (gstInput && gstInput.dataset.manual !== 'true') {
+        updateGSTRateAuto();
+    }
 
- calculateTotalPropertyCost();
- runCalculation();
+    calculateTotalPropertyCost();
+    runCalculation();
 }
+
 function updateGSTOverrideUI() {
- const gstInput = document.getElementById('gstRateInput');
- const resetBtn = document.getElementById('resetGSTBtn');
- const badge = document.getElementById('gstManualBadge');
+    const gstInput = document.getElementById('gstRateInput');
+    const resetBtn = document.getElementById('resetGSTBtn');
+    const badge = document.getElementById('gstManualBadge');
 
- if (!gstInput) return;
+    if (!gstInput) return;
 
- const isManual = gstInput.dataset.manual === 'true';
+    const isManual = gstInput.dataset.manual === 'true';
 
- if (resetBtn) {
-  resetBtn.style.display = isManual ? 'inline-flex' : 'none';
- }
+    if (resetBtn) {
+        resetBtn.style.display = isManual ? 'inline-flex' : 'none';
+    }
 
- if (badge) {
-  badge.style.display = isManual ? 'inline-flex' : 'none';
- }
+    if (badge) {
+        badge.style.display = isManual ? 'inline-flex' : 'none';
+    }
 
- gstInput.title = isManual
-  ? 'Custom GST rate entered by user'
-  : 'Automatically suggested GST rate';
+    gstInput.title = isManual ?
+        'Custom GST rate entered' :
+        'Automatically suggested GST rate';
 }
 
 function auditLoanMath(scheduleData, initialLoanAmount, annualInterestRate) {
     let totalPrincipalPaidSum = 0;
     let hasAnomalies = false;
-    
+
     console.group('%c🔍 DEEP-DIVE LOAN MATH AUDIT', 'background: #222; color: #bada55; font-size: 14px; padding: 4px;');
     console.log(`Target Initial Loan: ₹${initialLoanAmount}`);
 
@@ -440,100 +485,100 @@ function auditLoanMath(scheduleData, initialLoanAmount, annualInterestRate) {
 }
 
 function getTotalPropertyCostValue() {
- updateGSTRateAuto();
+    updateGSTRateAuto();
 
- const basic =
-  parseFloat(document.getElementById('basicCost')?.value) || 0;
+    const basic =
+        parseFloat(document.getElementById('basicCost')?.value) || 0;
 
- const gstRate =
-  parseFloat(document.getElementById('gstRateInput')?.value) || 0;
+    const gstRate =
+        parseFloat(document.getElementById('gstRateInput')?.value) || 0;
 
- let extraChargesTotal = 0;
+    let extraChargesTotal = 0;
 
- document.querySelectorAll('#extraChargesContainer .charge-row')
-  .forEach(row => {
-   extraChargesTotal +=
-    parseFloat(row.querySelector('.charge-amount')?.value) || 0;
-  });
+    document.querySelectorAll('#extraChargesContainer .charge-row')
+        .forEach(row => {
+            extraChargesTotal +=
+                parseFloat(row.querySelector('.charge-amount')?.value) || 0;
+        });
 
- const gstAmount = basic * gstRate / 100;
+    const gstAmount = basic * gstRate / 100;
 
- return basic + gstAmount + extraChargesTotal;
+    return basic + gstAmount + extraChargesTotal;
 }
 
 function calculateTotalPropertyCost() {
- updateGSTRateAuto();
+    updateGSTRateAuto();
 
- const basic =
-  parseFloat(document.getElementById('basicCost')?.value) || 0;
+    const basic =
+        parseFloat(document.getElementById('basicCost')?.value) || 0;
 
- const gstRate =
-  parseFloat(document.getElementById('gstRateInput')?.value) || 0;
+    const gstRate =
+        parseFloat(document.getElementById('gstRateInput')?.value) || 0;
 
- let extraChargesTotal = 0;
+    let extraChargesTotal = 0;
 
- document.querySelectorAll('#extraChargesContainer .charge-row')
-  .forEach(row => {
-   extraChargesTotal +=
-    parseFloat(row.querySelector('.charge-amount')?.value) || 0;
-  });
+    document.querySelectorAll('#extraChargesContainer .charge-row')
+        .forEach(row => {
+            extraChargesTotal +=
+                parseFloat(row.querySelector('.charge-amount')?.value) || 0;
+        });
 
- const gstAmount = basic * gstRate / 100;
- const totalCost = basic + gstAmount + extraChargesTotal;
+    const gstAmount = basic * gstRate / 100;
+    const totalCost = basic + gstAmount + extraChargesTotal;
 
- const gstDisplay = document.getElementById('gstAmountDisplay');
- const totalDisplay = document.getElementById('totalPropertyCost');
+    const gstDisplay = document.getElementById('gstAmountDisplay');
+    const totalDisplay = document.getElementById('totalPropertyCost');
 
- if (gstDisplay) {
-  gstDisplay.value =
-   `₹ ${Math.round(gstAmount).toLocaleString('en-IN')}`;
- }
+    if (gstDisplay) {
+        gstDisplay.value =
+            `₹ ${Math.round(gstAmount).toLocaleString('en-IN')}`;
+    }
 
- if (totalDisplay) {
-  totalDisplay.value =
-   `₹ ${Math.round(totalCost).toLocaleString('en-IN')}`;
- }
+    if (totalDisplay) {
+        totalDisplay.value =
+            `₹ ${Math.round(totalCost).toLocaleString('en-IN')}`;
+    }
 
- return totalCost;
+    return totalCost;
 }
 
 function updateBasicCost() {
- const superArea = document.getElementById('superArea');
- const pricePerSqft = document.getElementById('pricePerSqft');
- const basicCost = document.getElementById('basicCost');
+    const superArea = document.getElementById('superArea');
+    const pricePerSqft = document.getElementById('pricePerSqft');
+    const basicCost = document.getElementById('basicCost');
 
- if (!superArea || !pricePerSqft || !basicCost) return;
+    if (!superArea || !pricePerSqft || !basicCost) return;
 
- const isManual = basicCost.dataset.manual === 'true';
+    const isManual = basicCost.dataset.manual === 'true';
 
- if (!isManual) {
-  const area = parseFloat(superArea.value) || 0;
-  const rate = parseFloat(pricePerSqft.value) || 0;
+    if (!isManual) {
+        const area = parseFloat(superArea.value) || 0;
+        const rate = parseFloat(pricePerSqft.value) || 0;
 
-  basicCost.value = Math.round(area * rate * 100) / 100;
- }
+        basicCost.value = Math.round(area * rate * 100) / 100;
+    }
 
- updateBasicCostOverrideUI();
- updateGSTRateAuto();
- calculateTotalPropertyCost();
- runCalculation();
+    updateBasicCostOverrideUI();
+    updateGSTRateAuto();
+    calculateTotalPropertyCost();
+    runCalculation();
 }
 
 function updateBasicCostOverrideUI() {
- const basicCost = document.getElementById('basicCost');
- const resetBtn = document.getElementById('resetBasicCostBtn');
- const manualBadge = document.getElementById('basicCostManualBadge');
+    const basicCost = document.getElementById('basicCost');
+    const resetBtn = document.getElementById('resetBasicCostBtn');
+    const manualBadge = document.getElementById('basicCostManualBadge');
 
- if (!basicCost || !resetBtn) return;
+    if (!basicCost || !resetBtn) return;
 
- const isManual = basicCost.dataset.manual === 'true';
- resetBtn.style.display = isManual ? 'inline-flex' : 'none';
- if (manualBadge) {
-  manualBadge.style.display = isManual ? 'inline-flex' : 'none';
- }
- basicCost.title = isManual
-  ? 'Manual value: automatic calculation is disabled'
-  : 'Automatically calculated from area and price per sq.ft';
+    const isManual = basicCost.dataset.manual === 'true';
+    resetBtn.style.display = isManual ? 'inline-flex' : 'none';
+    if (manualBadge) {
+        manualBadge.style.display = isManual ? 'inline-flex' : 'none';
+    }
+    basicCost.title = isManual ?
+        'Manual value: automatic calculation is disabled' :
+        'Automatically calculated from area and price per sq.ft';
 }
 
 // --- CACHE STATE FOR REDUCE TENURE & CALCULATION ---
@@ -541,97 +586,98 @@ let undoStack = [];
 const MAX_UNDO_STEPS = 50;
 let lockedFullEmi = 0;
 let fullEmiLockedMonth = null;
-    function saveStateToUndoStack() {
-        const currentState = {};
-        document.querySelectorAll('#loanPlanBody tr').forEach((row, idx) => {
-            const monthIdx = idx + 1;
-            const inputEl = row.querySelector('.planned-emi-input');
-            if (inputEl) {
-                currentState[monthIdx] = inputEl.value;
-            }
-        });
-        
-        undoStack.push(currentState);
-        if (undoStack.length > MAX_UNDO_STEPS) {
-            undoStack.shift(); 
-        }
-        updateUndoButtonUI();
-    }
 
-    function updateUndoButtonUI() {
-        const undoBtnEl = document.getElementById('undoBtn');
-        if (undoBtnEl) {
-            const canUndo = undoStack.length > 0;
-            undoBtnEl.disabled = !canUndo;
-            undoBtnEl.style.opacity = canUndo ? '1' : '0.5';
-            undoBtnEl.style.cursor = canUndo ? 'pointer' : 'not-allowed';
-        }
-    }
+function saveStateToUndoStack() {
+    const currentState = {};
+    document.querySelectorAll('#loanPlanBody tr').forEach((row, idx) => {
+        const monthIdx = idx + 1;
+        const inputEl = row.querySelector('.planned-emi-input');
+        if (inputEl) {
+            currentState[monthIdx] = inputEl.value;
+        }
+    });
+
+    undoStack.push(currentState);
+    if (undoStack.length > MAX_UNDO_STEPS) {
+        undoStack.shift();
+    }
+    updateUndoButtonUI();
+}
+
+function updateUndoButtonUI() {
+    const undoBtnEl = document.getElementById('undoBtn');
+    if (undoBtnEl) {
+        const canUndo = undoStack.length > 0;
+        undoBtnEl.disabled = !canUndo;
+        undoBtnEl.style.opacity = canUndo ? '1' : '0.5';
+        undoBtnEl.style.cursor = canUndo ? 'pointer' : 'not-allowed';
+    }
+}
 // --- TOOLBAR RANGE-FILL LOGIC  ---
-    function handleApplyRange() {
-        saveStateToUndoStack();
+function handleApplyRange() {
+    saveStateToUndoStack();
 
-        const fromVal = parseInt(document.getElementById('fillStartMonth').value);
-        const toVal = parseInt(document.getElementById('fillEndMonth').value);
-        const amtVal = parseFloat(document.getElementById('fillEmiAmount').value);
+    const fromVal = parseInt(document.getElementById('fillStartMonth').value);
+    const toVal = parseInt(document.getElementById('fillEndMonth').value);
+    const amtVal = parseFloat(document.getElementById('fillEmiAmount').value);
 
-        if (isNaN(fromVal) || isNaN(toVal) || isNaN(amtVal)) {
-            alert("Please enter valid numbers for From Month, To Month, and Planned EMI.");
-            return;
-        }
-
-        if (!window.loadedPlannedEmis) window.loadedPlannedEmis = {};
-        const tenureYears = parseInt(document.getElementById('tenureYears')?.value) || 20;
-        const maxMonths = tenureYears * 12;
-        const startMonth = Math.max(1, fromVal);
-        const targetEnd = Math.min(toVal, maxMonths);
-
-        for (let m = startMonth; m <= targetEnd; m++) {
-            window.loadedPlannedEmis[m] = amtVal;
-        }
-
-        if (typeof runCalculation === 'function') runCalculation();
+    if (isNaN(fromVal) || isNaN(toVal) || isNaN(amtVal)) {
+        alert("Please enter valid numbers for From Month, To Month, and Planned EMI.");
+        return;
     }
 
-    function handleCopyAccrued() {
-        saveStateToUndoStack();
+    if (!window.loadedPlannedEmis) window.loadedPlannedEmis = {};
+    const tenureYears = parseInt(document.getElementById('tenureYears')?.value) || 20;
+    const maxMonths = tenureYears * 12;
+    const startMonth = Math.max(1, fromVal);
+    const targetEnd = Math.min(toVal, maxMonths);
 
-        const fromVal = parseInt(document.getElementById('fillStartMonth').value);
-        const toVal = parseInt(document.getElementById('fillEndMonth').value);
-
-        if (!window.loadedPlannedEmis) window.loadedPlannedEmis = {};
-        for (let m = fromVal; m <= toVal; m++) {
-            delete window.loadedPlannedEmis[m];
-        }
-
-        if (typeof runCalculation === 'function') runCalculation();
+    for (let m = startMonth; m <= targetEnd; m++) {
+        window.loadedPlannedEmis[m] = amtVal;
     }
 
-    function handleClearRange() {
-        saveStateToUndoStack();
-        const fromVal = parseInt(document.getElementById('fillStartMonth').value);
-        const toVal = parseInt(document.getElementById('fillEndMonth').value);
-        if (!window.loadedPlannedEmis) window.loadedPlannedEmis = {};
-        for (let m = fromVal; m <= toVal; m++) {
-            window.loadedPlannedEmis[m] = ""; 
-        }
-        if (typeof runCalculation === 'function') runCalculation();
+    if (typeof runCalculation === 'function') runCalculation();
+}
+
+function handleCopyAccrued() {
+    saveStateToUndoStack();
+
+    const fromVal = parseInt(document.getElementById('fillStartMonth').value);
+    const toVal = parseInt(document.getElementById('fillEndMonth').value);
+
+    if (!window.loadedPlannedEmis) window.loadedPlannedEmis = {};
+    for (let m = fromVal; m <= toVal; m++) {
+        delete window.loadedPlannedEmis[m];
     }
+
+    if (typeof runCalculation === 'function') runCalculation();
+}
+
+function handleClearRange() {
+    saveStateToUndoStack();
+    const fromVal = parseInt(document.getElementById('fillStartMonth').value);
+    const toVal = parseInt(document.getElementById('fillEndMonth').value);
+    if (!window.loadedPlannedEmis) window.loadedPlannedEmis = {};
+    for (let m = fromVal; m <= toVal; m++) {
+        window.loadedPlannedEmis[m] = "";
+    }
+    if (typeof runCalculation === 'function') runCalculation();
+}
 
 function createRow(name = '', amount = '', isDefault = false) {
     const row = document.createElement('div');
-    row.className = 'charge-row'; 
+    row.className = 'charge-row';
     row.innerHTML = `
         <input type="text" value="${name}" class="charge-name" placeholder="e.g. Clubhouse, Parking...">
         <input type="number" value="${amount}" class="charge-amount" placeholder="Amount (₹)">
         <div class="action-col">${isDefault ? '🔒' : '<button type="button" class="btn-delete"><i class="fas fa-trash"></i></button>'}</div>
     `;
-    
+
     row.querySelector('.charge-amount').addEventListener('input', () => {
         calculateTotalPropertyCost();
         runCalculation();
     });
-        
+
     if (!isDefault) {
         row.querySelector('.btn-delete').addEventListener('click', () => {
             row.remove();
@@ -674,7 +720,7 @@ function createMilestoneRow(name = '', date = '', pct = '', loanAmt = '', isPart
             loanAmtInput.disabled = false;
             const pct = parseFloat(pctInput.value) || 0;
             const totalCost = getTotalPropertyCostValue();
-            
+
             if (pct > 0 && totalCost > 0 && !loanAmtInput.dataset.manual) {
                 const newValue = Math.round((pct / 100) * totalCost);
                 loanAmtInput.value = newValue;
@@ -682,7 +728,7 @@ function createMilestoneRow(name = '', date = '', pct = '', loanAmt = '', isPart
         }
     }
     pctInput.addEventListener('input', () => {
-        loanAmtInput.dataset.manual = ''; 
+        loanAmtInput.dataset.manual = '';
         updateMilestoneLoanAmount();
         runCalculation();
     });
@@ -767,7 +813,7 @@ function toggleHistoryCollapse() {
     }
 }
 
-function addRow(date = '',transType = 'EMI payment',interestRate = '',amount = '',skipCalculation = false) {
+function addRow(date = '', transType = 'EMI payment', interestRate = '', amount = '', skipCalculation = false) {
     const tableBody = document.getElementById('transactionBody');
     if (!tableBody) return;
     let finalRate = interestRate;
@@ -781,7 +827,7 @@ function addRow(date = '',transType = 'EMI payment',interestRate = '',amount = '
             }
         }
     }
-    
+
     const row = document.createElement('tr');
     row.className = 'actual-ledger-row';
 
@@ -791,7 +837,7 @@ function addRow(date = '',transType = 'EMI payment',interestRate = '',amount = '
             currentRows[currentRows.length - 1].classList.remove('row-minimized');
         }
     }
-    
+
     row.innerHTML = `
         <td><input type="date" class="trans-date" value="${date}"></td>
         <td class="col-days">0</td>
@@ -819,7 +865,7 @@ function addRow(date = '',transType = 'EMI payment',interestRate = '',amount = '
             runActualLedgerCalculation();
             runCalculation();
         });
-    
+
         el.addEventListener('change', () => {
             runActualLedgerCalculation();
             runCalculation();
@@ -828,19 +874,20 @@ function addRow(date = '',transType = 'EMI payment',interestRate = '',amount = '
 
     const transTypeSelect = row.querySelector('.trans-type');
     const amountInputField = row.querySelector('.trans-amount');
+
     function updateLedgerRowUI() {
         if (transTypeSelect.value === 'Rate Change') {
-        amountInputField.disabled = true;
-        amountInputField.style.backgroundColor = '#e5e7eb';
-        amountInputField.style.cursor = 'not-allowed';
-        amountInputField.placeholder = 'Not Required';
-        amountInputField.title = 'This row is only for Interest rate change';
-    } else {
-        amountInputField.disabled = false;
-        amountInputField.style.backgroundColor = '';
-        amountInputField.style.cursor = '';
-        amountInputField.placeholder = '₹';
-        amountInputField.removeAttribute('title');
+            amountInputField.disabled = true;
+            amountInputField.style.backgroundColor = '#e5e7eb';
+            amountInputField.style.cursor = 'not-allowed';
+            amountInputField.placeholder = 'Not Required';
+            amountInputField.title = 'This row is only for Interest rate change';
+        } else {
+            amountInputField.disabled = false;
+            amountInputField.style.backgroundColor = '';
+            amountInputField.style.cursor = '';
+            amountInputField.placeholder = '₹';
+            amountInputField.removeAttribute('title');
         }
     }
     transTypeSelect.addEventListener('change', updateLedgerRowUI);
@@ -880,26 +927,26 @@ function runActualLedgerCalculation() {
     let lastValidDateStr = null;
     let accruedInterestSinceLastEMI = 0;
 
-rows.forEach((row, index) => {
-    const dateInput = row.querySelector('.trans-date').value;
-    const rateInput = parseFloat(row.querySelector('.trans-rate').value) || 0;
-    const typeSelect = row.querySelector('.trans-type').value;
-    const amountInput = row.querySelector('.trans-amount').value === '' ? 0 : parseFloat(row.querySelector('.trans-amount').value) || 0;
-    const daysCell = row.querySelector('.col-days');
-    const accruedCell = row.querySelector('.col-accrued');
-    const interestPaidCell = row.querySelector('.col-interest-paid');
-    const principalPaidCell = row.querySelector('.col-principal-paid');
-    const closingCell = row.querySelector('.col-closing-balance');
+    rows.forEach((row, index) => {
+        const dateInput = row.querySelector('.trans-date').value;
+        const rateInput = parseFloat(row.querySelector('.trans-rate').value) || 0;
+        const typeSelect = row.querySelector('.trans-type').value;
+        const amountInput = row.querySelector('.trans-amount').value === '' ? 0 : parseFloat(row.querySelector('.trans-amount').value) || 0;
+        const daysCell = row.querySelector('.col-days');
+        const accruedCell = row.querySelector('.col-accrued');
+        const interestPaidCell = row.querySelector('.col-interest-paid');
+        const principalPaidCell = row.querySelector('.col-principal-paid');
+        const closingCell = row.querySelector('.col-closing-balance');
 
-    // Now it's safe to use them in guards
-    if (!dateInput && amountInput === 0 && index > 0) {
-        daysCell.innerText = '0';
-        accruedCell.innerText = '-';
-        interestPaidCell.innerText = '-';
-        principalPaidCell.innerText = '-';
-        closingCell.innerText = `₹${Math.round(previousClosingBalance).toLocaleString()}`;
-        return;
-    }
+        // Now it's safe to use them in guards
+        if (!dateInput && amountInput === 0 && index > 0) {
+            daysCell.innerText = '0';
+            accruedCell.innerText = '-';
+            interestPaidCell.innerText = '-';
+            principalPaidCell.innerText = '-';
+            closingCell.innerText = `₹${Math.round(previousClosingBalance).toLocaleString()}`;
+            return;
+        }
 
         let days = 0;
         let interestAccrued = 0;
@@ -912,34 +959,31 @@ rows.forEach((row, index) => {
             interestAccrued = 0;
             interestPaid = 0;
             principalPaid = 0;
-            closingBalance = amountInput; 
+            closingBalance = amountInput;
         } else {
             if (dateInput && previousDate) {
                 const currDateObj = new Date(dateInput);
                 const prevDateObj = new Date(previousDate);
                 const diffTime = currDateObj - prevDateObj;
-                days = Math.max(0,Math.ceil(diffTime /(1000 * 60 * 60 * 24)));
+                days = Math.max(0, Math.ceil(diffTime / (1000 * 60 * 60 * 24)));
                 if (index === 1) days += 1;
             }
             interestAccrued = previousClosingBalance * (rateInput / 100) * (days / 365);
             accruedInterestSinceLastEMI += interestAccrued;
 
             if (typeSelect === 'EMI payment') {
-            closingBalance = Math.max(0, previousClosingBalance - amountInput);
-            interestPaid = Math.min(amountInput,accruedInterestSinceLastEMI );
-            principalPaid = Math.max(0,amountInput - interestPaid);
-            accruedInterestSinceLastEMI = Math.max(0,accruedInterestSinceLastEMI - interestPaid);
-        }
-        else if (typeSelect === 'Bank Disbursement' || typeSelect === 'Charges') {
-            closingBalance = previousClosingBalance + amountInput;
-        } 
-        else if (typeSelect === 'Interest Deposit') {
-            closingBalance =previousClosingBalance + amountInput;
-            accruedInterestSinceLastEMI = 0;
-        }
-        else if (typeSelect === 'Rate Change') {
-            closingBalance = previousClosingBalance;
-        }
+                closingBalance = Math.max(0, previousClosingBalance - amountInput);
+                interestPaid = Math.min(amountInput, accruedInterestSinceLastEMI);
+                principalPaid = Math.max(0, amountInput - interestPaid);
+                accruedInterestSinceLastEMI = Math.max(0, accruedInterestSinceLastEMI - interestPaid);
+            } else if (typeSelect === 'Bank Disbursement' || typeSelect === 'Charges') {
+                closingBalance = previousClosingBalance + amountInput;
+            } else if (typeSelect === 'Interest Deposit') {
+                closingBalance = previousClosingBalance + amountInput;
+                accruedInterestSinceLastEMI = 0;
+            } else if (typeSelect === 'Rate Change') {
+                closingBalance = previousClosingBalance;
+            }
         }
         if (typeSelect === 'EMI payment') {
             totalPrincipalPaidSum += principalPaid;
@@ -953,8 +997,8 @@ rows.forEach((row, index) => {
 
         daysCell.innerText = days;
         accruedCell.innerText = `₹${Math.round(interestAccrued).toLocaleString()}`;
-        
-       // Show values for EMI payment rows, use a clean dash (-) for others
+
+        // Show values for EMI payment rows, use a clean dash (-) for others
         if (typeSelect === 'EMI payment') {
             interestPaidCell.innerText = `₹${Math.round(interestPaid).toLocaleString()}`;
             principalPaidCell.innerText = `₹${Math.round(principalPaid).toLocaleString()}`;
@@ -962,7 +1006,7 @@ rows.forEach((row, index) => {
             interestPaidCell.innerText = `-`;
             principalPaidCell.innerText = `-`;
         }
-        
+
         closingCell.innerText = `₹${Math.round(closingBalance).toLocaleString()}`;
 
         previousClosingBalance = closingBalance;
@@ -980,16 +1024,17 @@ rows.forEach((row, index) => {
     if (sumPrincipalEl) sumPrincipalEl.innerText = `₹ ${Math.round(totalPrincipalPaidSum).toLocaleString()}`;
     if (sumInterestEl) sumInterestEl.innerText = `₹ ${Math.round(totalInterestPaidSum).toLocaleString()}`;
     if (sumExtraEl) sumExtraEl.innerText = `₹ ${Math.round(totalExtraPaidSum).toLocaleString()}`;
-    
+
     // Calculate Interest Saved
     let interestSaved = Math.max(0, (window.baselineInterestSum || 0) - totalInterestPaidSum);
     if (interestSaved < 1) interestSaved = 0;
     if (sumSavedEl) sumSavedEl.innerText = `₹ ${Math.round(interestSaved).toLocaleString()}`;
 }
+
 function runCalculation() {
     const loanPlanBody = document.getElementById('loanPlanBody');
     const sumPrincipalEl = document.getElementById('summaryTotalPrincipal');
-    
+
     // --- 1. GATHER ALL INPUTS FOR VALIDATION ---
     let missingErrors = [];
 
@@ -1086,17 +1131,17 @@ function runCalculation() {
         if (!milestoneDateStr || !loanStartDateStr) return 1;
         const mDate = new Date(milestoneDateStr);
         const lStart = new Date(loanStartDateStr);
-        
+
         let yearDiff = mDate.getFullYear() - lStart.getFullYear();
         let monthDiff = mDate.getMonth() - lStart.getMonth();
         let baseMonthIndex = (yearDiff * 12) + monthDiff + 1;
-        
+
         if (baseMonthIndex < 1) return 1;
-        
+
         if (mDate.getDate() > emiDueDay) {
             baseMonthIndex += 1;
         }
-        
+
         return baseMonthIndex;
     }
 
@@ -1110,11 +1155,17 @@ function runCalculation() {
             isPartOfLoan: row.querySelector('.part-of-loan-check')?.checked ?? true
         };
     }).filter(m => m.date !== '');
-    milestones.forEach(m => { if (!m.date) return;
+    milestones.forEach(m => {
+        if (!m.date) return;
         const milestoneDate = new Date(m.date);
         milestoneDate.setHours(0, 0, 0, 0);
-        if (milestoneDate <= today) { cumulativePct += m.pct;
-            if (m.isPartOfLoan) { cumulativeLoanAmt += m.loanAmount; } } });
+        if (milestoneDate <= today) {
+            cumulativePct += m.pct;
+            if (m.isPartOfLoan) {
+                cumulativeLoanAmt += m.loanAmount;
+            }
+        }
+    });
 
     const totalPctEl = document.getElementById('totalMilestonePct');
     const totalLoanEl = document.getElementById('totalMilestoneLoan');
@@ -1123,7 +1174,7 @@ function runCalculation() {
 
     const moroTypeChecked2 = document.querySelector('input[name="moroType"]:checked');
     const customMoroMonthsVal = document.getElementById('customMoroMonths')?.value;
-    
+
     let moratoriumMonths = 18;
     if (moroTypeChecked2) {
         if (moroTypeChecked2.value === 'custom') {
@@ -1146,22 +1197,33 @@ function runCalculation() {
 
     const interestEl = document.getElementById('interestRate');
     const defaultAnnualRate = interestEl ? parseFloat(interestEl.value) || 0 : 0;
+
     function getInterestRateForMonth(monthIdx) {
         let effectiveRate = defaultAnnualRate;
         const loanStartDate = document.getElementById('loanStartDate')?.value;
-        if (!loanStartDate) { return effectiveRate;}
+        if (!loanStartDate) {
+            return effectiveRate;
+        }
         const loanStart = new Date(loanStartDate);
         document.querySelectorAll('#transactionBody tr').forEach(row => {
             const transType = row.querySelector('.trans-type')?.value;
-            if (transType !== 'Rate Change') {return;}
-            const rate = parseFloat( row.querySelector('.trans-rate')?.value );
+            if (transType !== 'Rate Change') {
+                return;
+            }
+            const rate = parseFloat(row.querySelector('.trans-rate')?.value);
             const dateStr = row.querySelector('.trans-date')?.value;
-            if (!dateStr || isNaN(rate)) { return; }
+            if (!dateStr || isNaN(rate)) {
+                return;
+            }
             const changeDate = new Date(dateStr);
-        let changeMonthIndex = (changeDate.getFullYear() - loanStart.getFullYear()) * 12 + (changeDate.getMonth() - loanStart.getMonth()) + 1;
-        const changeDay = changeDate.getDate();
-        if (changeDay > emiDueDay) { changeMonthIndex++; }
-            if (monthIdx >= changeMonthIndex) {effectiveRate = rate; }
+            let changeMonthIndex = (changeDate.getFullYear() - loanStart.getFullYear()) * 12 + (changeDate.getMonth() - loanStart.getMonth()) + 1;
+            const changeDay = changeDate.getDate();
+            if (changeDay > emiDueDay) {
+                changeMonthIndex++;
+            }
+            if (monthIdx >= changeMonthIndex) {
+                effectiveRate = rate;
+            }
         });
         return effectiveRate;
     }
@@ -1183,7 +1245,7 @@ function runCalculation() {
     let openingBalance = 0;
     let cumulativeUnpaidInterest = 0;
     let totalOriginalPrincipalPaid = 0;
-    let totalCapitalizedInterestPaid = 0; 
+    let totalCapitalizedInterestPaid = 0;
     window.baselineLockedEmi = undefined;
     window.currentReducedEmi = undefined;
     let runningStdPrincipal = 0;
@@ -1195,7 +1257,7 @@ function runCalculation() {
     function getMilestoneDisbursementForMonthIndex(targetMonthIdx) {
         let addedAmt = 0;
         const isCustomMoro = moroTypeChecked2?.value === 'custom';
-        
+
         milestones.forEach(m => {
             if (m.date && m.isPartOfLoan) {
                 const mIdx = getMilestoneMonthIndex(m.date, loanStartDateStr, emiDueDay);
@@ -1231,15 +1293,24 @@ function runCalculation() {
     for (let monthIdx = 1; monthIdx <= totalMonths; monthIdx++) {
         const annualRate = getInterestRateForMonth(monthIdx);
         const monthlyRate = annualRate / 12 / 100;
-        const monthName = currentMonthDate.toLocaleString('en-US', { month: 'short' });
-        const yearShort = currentMonthDate.toLocaleString('en-US', { year: '2-digit' });
-        const formattedDate = `${monthName} '${yearShort}`; 
+        const monthName = currentMonthDate.toLocaleString('en-US', {
+            month: 'short'
+        });
+        const yearShort = currentMonthDate.toLocaleString('en-US', {
+            year: '2-digit'
+        });
+        const formattedDate = `${monthName} '${yearShort}`;
         const displayLabel = `${monthIdx} (${formattedDate})`;
         const milestoneDisbursement = getMilestoneDisbursementForMonthIndex(monthIdx);
-        if (monthIdx === 1) { openingBalance = milestoneDisbursement;}
-        else { openingBalance = previousClosingBalance + milestoneDisbursement;}
+        if (monthIdx === 1) {
+            openingBalance = milestoneDisbursement;
+        } else {
+            openingBalance = previousClosingBalance + milestoneDisbursement;
+        }
         let row;
-        if (isTableBuilt) { row = loanPlanBody.querySelector(`tr[data-month="${monthIdx}"]`); }
+        if (isTableBuilt) {
+            row = loanPlanBody.querySelector(`tr[data-month="${monthIdx}"]`);
+        }
 
         if (!row) {
             row = document.createElement('tr');
@@ -1257,7 +1328,7 @@ function runCalculation() {
                 <td class="col-right closing-balance-cell">₹0</td>
             `;
             loanPlanBody.appendChild(row);
-            
+
             const inputEl = row.querySelector('.planned-emi-input');
             inputEl.addEventListener('input', () => {
                 if (!window.loadedPlannedEmis) window.loadedPlannedEmis = {};
@@ -1279,34 +1350,34 @@ function runCalculation() {
 
         if (isPreEmi) {
             standardEmiForMonth = accruedInterest;
-            lockedFullEmi = 0; 
+            lockedFullEmi = 0;
             fullEmiLockedMonth = null;
         } else {
-        const reductionStrategy = document.querySelector('input[name="partPaymentStrategy"]:checked')?.value || 'tenure';
-        
-        if (isPreEmi) {
-            standardEmiForMonth = accruedInterest;
-        } else {
-            if (reductionStrategy === 'emi') {
-                // Under Reduce EMI, recalculate fresh based on current opening balance and remaining months
-                if (monthlyRate > 0 && remainingTenureMonths > 0) {
-                    standardEmiForMonth = (openingBalance * monthlyRate * Math.pow(1 + monthlyRate, remainingTenureMonths)) / (Math.pow(1 + monthlyRate, remainingTenureMonths) - 1);
-                } else {
-                    standardEmiForMonth = openingBalance / Math.max(1, remainingTenureMonths);
-                }
+            const reductionStrategy = document.querySelector('input[name="partPaymentStrategy"]:checked')?.value || 'tenure';
+
+            if (isPreEmi) {
+                standardEmiForMonth = accruedInterest;
             } else {
-                // Under Reduce Tenure, lock the EMI at the point of full EMI start (or post-moratorium start)
-                if (lockedFullEmi === 0 || fullEmiLockedMonth === null) {
+                if (reductionStrategy === 'emi') {
+                    // Under Reduce EMI, recalculate fresh based on current opening balance and remaining months
                     if (monthlyRate > 0 && remainingTenureMonths > 0) {
-                        lockedFullEmi = (openingBalance * monthlyRate * Math.pow(1 + monthlyRate, remainingTenureMonths)) / (Math.pow(1 + monthlyRate, remainingTenureMonths) - 1);
+                        standardEmiForMonth = (openingBalance * monthlyRate * Math.pow(1 + monthlyRate, remainingTenureMonths)) / (Math.pow(1 + monthlyRate, remainingTenureMonths) - 1);
                     } else {
-                        lockedFullEmi = openingBalance / Math.max(1, remainingTenureMonths);
+                        standardEmiForMonth = openingBalance / Math.max(1, remainingTenureMonths);
                     }
-                    fullEmiLockedMonth = monthIdx;
+                } else {
+                    // Under Reduce Tenure, lock the EMI at the point of full EMI start (or post-moratorium start)
+                    if (lockedFullEmi === 0 || fullEmiLockedMonth === null) {
+                        if (monthlyRate > 0 && remainingTenureMonths > 0) {
+                            lockedFullEmi = (openingBalance * monthlyRate * Math.pow(1 + monthlyRate, remainingTenureMonths)) / (Math.pow(1 + monthlyRate, remainingTenureMonths) - 1);
+                        } else {
+                            lockedFullEmi = openingBalance / Math.max(1, remainingTenureMonths);
+                        }
+                        fullEmiLockedMonth = monthIdx;
+                    }
+                    standardEmiForMonth = lockedFullEmi;
                 }
-                standardEmiForMonth = lockedFullEmi;
             }
-        }
         }
         let stdDisbursement = milestoneDisbursement;
         if (monthIdx === 1) {
@@ -1314,10 +1385,10 @@ function runCalculation() {
         } else {
             stdOpeningBalance = stdOpeningBalance + stdDisbursement;
         }
-        
+
         let stdAccruedInterest = stdOpeningBalance * monthlyRate;
         let stdRemainingTenure = totalMonths - monthIdx + 1;
-        
+
         if (!isPreEmi && window.baselineLockedEmi === undefined) {
             if (monthlyRate > 0 && stdRemainingTenure > 0) {
                 window.baselineLockedEmi = (stdOpeningBalance * monthlyRate * Math.pow(1 + monthlyRate, stdRemainingTenure)) / (Math.pow(1 + monthlyRate, stdRemainingTenure) - 1);
@@ -1325,16 +1396,18 @@ function runCalculation() {
                 window.baselineLockedEmi = stdOpeningBalance / Math.max(1, stdRemainingTenure);
             }
         }
-        let stdStandardEmi = isPreEmi? stdAccruedInterest: (window.baselineLockedEmi || stdAccruedInterest);
-        let stdPrincipalPaid =Math.max(0, stdStandardEmi - stdAccruedInterest);
+        let stdStandardEmi = isPreEmi ? stdAccruedInterest : (window.baselineLockedEmi || stdAccruedInterest);
+        let stdPrincipalPaid = Math.max(0, stdStandardEmi - stdAccruedInterest);
         window.baselineInterestSum += stdAccruedInterest;
         const shadowOpeningBalance = stdOpeningBalance;
-        stdOpeningBalance =Math.max(0, stdOpeningBalance - stdPrincipalPaid);
+        stdOpeningBalance = Math.max(0, stdOpeningBalance - stdPrincipalPaid);
         runningStdPrincipal += stdPrincipalPaid;
-        window.baselineCumulativePrincipal[monthIdx] =runningStdPrincipal;
-        window.baselineMonthlyEmi[monthIdx] =stdStandardEmi;
-        window.baselineClosingBalance[monthIdx] =stdOpeningBalance;
-        if (!window.shadowSchedule) {window.shadowSchedule = {};}
+        window.baselineCumulativePrincipal[monthIdx] = runningStdPrincipal;
+        window.baselineMonthlyEmi[monthIdx] = stdStandardEmi;
+        window.baselineClosingBalance[monthIdx] = stdOpeningBalance;
+        if (!window.shadowSchedule) {
+            window.shadowSchedule = {};
+        }
         window.shadowSchedule[monthIdx] = {
             monthIdx,
             openingBalance: shadowOpeningBalance,
@@ -1346,10 +1419,10 @@ function runCalculation() {
             closingBalance: stdOpeningBalance,
             isPreEmi
         };
-       
+
         let userPlannedEmiVal;
         if (window.forceDefaultEmis) {
-            userPlannedEmiVal = standardEmiForMonth; 
+            userPlannedEmiVal = standardEmiForMonth;
         } else if (window.loadedPlannedEmis && window.loadedPlannedEmis[monthIdx] !== undefined) {
             const rawVal = window.loadedPlannedEmis[monthIdx];
             userPlannedEmiVal = (rawVal === "" ? "" : rawVal);
@@ -1360,7 +1433,7 @@ function runCalculation() {
         row.children[0].innerText = displayLabel;
         row.children[1].innerText = `₹${Math.round(openingBalance).toLocaleString()}`;
         row.children[2].innerHTML = `₹${Math.round(standardEmiForMonth).toLocaleString()} <span style="font-size:0.75rem; color:var(--text-secondary);"> (${isPreEmi ? 'Pre-EMI' : 'Full EMI'} | ${annualRate.toFixed(2)}%) </span>`;
-       
+
         if (document.activeElement !== inputEl) {
             if (userPlannedEmiVal === "" || isNaN(userPlannedEmiVal)) {
                 inputEl.value = "";
@@ -1376,7 +1449,7 @@ function runCalculation() {
                 partPaymentColVal = effectivePlannedEmi - accruedInterest;
             } else {
                 const shortfall = accruedInterest - effectivePlannedEmi;
-                capitalizedShortfall = shortfall; 
+                capitalizedShortfall = shortfall;
                 cumulativeUnpaidInterest += shortfall;
                 partPaymentColVal = 0;
             }
@@ -1384,7 +1457,7 @@ function runCalculation() {
             const interestComponent = accruedInterest;
             if (effectivePlannedEmi < interestComponent) {
                 const shortfall = interestComponent - effectivePlannedEmi;
-                capitalizedShortfall = shortfall; 
+                capitalizedShortfall = shortfall;
                 cumulativeUnpaidInterest += shortfall;
                 principalPaid = 0;
                 partPaymentColVal = 0;
@@ -1413,14 +1486,14 @@ function runCalculation() {
         let closingBalance = openingBalance - totalPrincipalReduction + capitalizedShortfall;
         closingBalance = Math.round(closingBalance * 100) / 100;
         if (Math.abs(closingBalance) < 0.01) closingBalance = 0;
-        
+
         if (closingBalance <= 0) {
             if (loanClosureMonthIndex === null) {
                 loanClosureMonthIndex = monthIdx;
             }
             closingBalance = 0;
         }
-        
+
         let baseLoanReduction = totalPrincipalReduction;
         let paidCapitalizedInterest = 0;
 
@@ -1432,8 +1505,8 @@ function runCalculation() {
 
         totalOriginalPrincipalPaid += baseLoanReduction;
         totalCapitalizedInterestPaid += paidCapitalizedInterest;
-        totalPrincipalPaidSum += totalPrincipalReduction; 
-        
+        totalPrincipalPaidSum += totalPrincipalReduction;
+
         totalInterestPaidSum += accruedInterest;
         totalExtraPaidSum += partPaymentColVal;
         row.children[5].innerText = `₹${Math.round(principalPaid).toLocaleString()}`;
@@ -1455,9 +1528,9 @@ function runCalculation() {
     }));
 
     const totalLoanAmount =
-    milestones
+        milestones
         .filter(m => m.isPartOfLoan)
-        .reduce((sum, m) => sum + (m.loanAmount || 0),0);
+        .reduce((sum, m) => sum + (m.loanAmount || 0), 0);
     const loaderEl = document.getElementById('appLoader');
     const isLoaderHidden = !loaderEl || loaderEl.style.display === 'none';
     /*if (rowsArray.length > 0 && totalLoanAmount > 0 && isLoaderHidden && typeof auditLoanMath === 'function') {
@@ -1472,7 +1545,7 @@ function runCalculation() {
     if (sumPrincipalEl) sumPrincipalEl.innerText = `₹ ${Math.round(totalOriginalPrincipalPaid).toLocaleString()}`;
     if (sumInterestEl) sumInterestEl.innerText = `₹ ${Math.round(totalInterestPaidSum).toLocaleString()}`;
     if (sumExtraEl) sumExtraEl.innerText = `₹ ${Math.round(totalExtraPaidSum).toLocaleString()}`;
-    
+
     let interestSaved = Math.max(0, window.baselineInterestSum - totalInterestPaidSum);
     if (interestSaved < 1) interestSaved = 0;
     if (sumSavedEl) sumSavedEl.innerText = `₹ ${Math.round(interestSaved).toLocaleString()}`;
@@ -1482,7 +1555,9 @@ function runCalculation() {
             let closureDate = new Date(loanStartDateVal);
             closureDate.setDate(1);
             closureDate.setMonth(closureDate.getMonth() + (loanClosureMonthIndex - 1));
-            const cMonth = closureDate.toLocaleString('en-US', { month: 'short' });
+            const cMonth = closureDate.toLocaleString('en-US', {
+                month: 'short'
+            });
             const cYear = closureDate.getFullYear();
             if (sumCloseDateEl) sumCloseDateEl.innerText = `${cMonth} ${cYear} 🎉`;
         } else {
@@ -1493,7 +1568,9 @@ function runCalculation() {
             let finalDate = new Date(loanStartDateVal);
             finalDate.setDate(1);
             finalDate.setMonth(finalDate.getMonth() + (totalMonths - 1));
-            const fMonth = finalDate.toLocaleString('en-US', { month: 'short' });
+            const fMonth = finalDate.toLocaleString('en-US', {
+                month: 'short'
+            });
             const fYear = finalDate.getFullYear();
             if (sumCloseDateEl) sumCloseDateEl.innerText = `${fMonth} ${fYear} (Full Tenure)`;
         } else {
@@ -1537,7 +1614,7 @@ function updateToolbarButtonStates() {
 function handleMoratoriumUI() {
     const moroTypeRadio = document.querySelector('input[name="moroType"]:checked');
     if (!moroTypeRadio) return;
-    
+
     const isCustom = moroTypeRadio.value === 'custom';
     const customInput = document.getElementById('customMoroMonths');
     if (customInput) {
@@ -1554,8 +1631,13 @@ async function saveCalculatorDataToSupabase() {
         return;
     }
 
-    const { data: { user }, error: userError } = await activeSupabase.auth.getUser();
-    
+    const {
+        data: {
+            user
+        },
+        error: userError
+    } = await activeSupabase.auth.getUser();
+
     if (userError || !user) {
         alert("Please sign in first so we know where to save your data! 🏠✍️");
         return;
@@ -1564,18 +1646,18 @@ async function saveCalculatorDataToSupabase() {
     for (const row of ledgerRows) {
         const transType = row.querySelector('.trans-type')?.value;
         const rate = row.querySelector('.trans-rate')?.value;
-        if ( transType === 'Rate Change' && ( rate === '' || isNaN(parseFloat(rate)) || parseFloat(rate) <= 0 ) ) {
-            alert( 'One or more Rate Change rows do not have an Interest Rate entered. Please enter a valid rate before saving.' );
+        if (transType === 'Rate Change' && (rate === '' || isNaN(parseFloat(rate)) || parseFloat(rate) <= 0)) {
+            alert('One or more Rate Change rows do not have an Interest Rate entered. Please enter a valid rate before saving.');
             return;
         }
     }
     const profilePayload = {
         user_id: user.id,
         profile_name: 'My Property Loan',
-        property_price_method: document.getElementById('basicCost')?.dataset.manual === 'true'  ? 'manual': 'auto',
+        property_price_method: document.getElementById('basicCost')?.dataset.manual === 'true' ? 'manual' : 'auto',
         basic_cost: parseFloat(document.getElementById('basicCost')?.value) || null,
         super_area: parseFloat(document.getElementById('superArea')?.value) || null,
-        carpet_area:parseFloat(document.getElementById('carpetArea')?.value) || null,
+        carpet_area: parseFloat(document.getElementById('carpetArea')?.value) || null,
         price_per_sqft: parseFloat(document.getElementById('pricePerSqft')?.value) || null,
         loan_amount: parseFloat(document.getElementById('loanAmount')?.value) || null,
         interest_rate: parseFloat(document.getElementById('interestRate')?.value) || null,
@@ -1591,7 +1673,9 @@ async function saveCalculatorDataToSupabase() {
         updated_at: new Date().toISOString()
     };
 
-    let { data: existingProfiles } = await activeSupabase
+    let {
+        data: existingProfiles
+    } = await activeSupabase
         .from('clhl_profiles')
         .select('id')
         .eq('user_id', user.id)
@@ -1601,8 +1685,10 @@ async function saveCalculatorDataToSupabase() {
 
     if (existingProfiles && existingProfiles.length > 0) {
         profileId = existingProfiles[0].id;
-        
-        const { error: updateError } = await activeSupabase
+
+        const {
+            error: updateError
+        } = await activeSupabase
             .from('clhl_profiles')
             .update(profilePayload)
             .eq('id', profileId);
@@ -1613,7 +1699,10 @@ async function saveCalculatorDataToSupabase() {
             return;
         }
     } else {
-        const { data: newProfile, error: insertError } = await activeSupabase
+        const {
+            data: newProfile,
+            error: insertError
+        } = await activeSupabase
             .from('clhl_profiles')
             .insert([profilePayload])
             .select('id')
@@ -1645,7 +1734,9 @@ async function saveCalculatorDataToSupabase() {
     }));
 
     if (milestonesPayload.length > 0) {
-        const { error: insertMilestonesError } = await activeSupabase
+        const {
+            error: insertMilestonesError
+        } = await activeSupabase
             .from('clhl_milestones')
             .insert(milestonesPayload);
 
@@ -1673,7 +1764,9 @@ async function saveCalculatorDataToSupabase() {
     })).filter(c => c.charge_name || c.charge_amount > 0);
 
     if (chargesPayload.length > 0) {
-        const { error: chargeError } = await activeSupabase
+        const {
+            error: chargeError
+        } = await activeSupabase
             .from('clhl_extra_charges')
             .insert(chargesPayload);
 
@@ -1694,7 +1787,7 @@ async function saveCalculatorDataToSupabase() {
     rows.forEach(row => {
         const mIdx = parseInt(row.dataset.month, 10);
         const inputEl = row.querySelector('.planned-emi-input');
-        
+
         if (!isNaN(mIdx) && inputEl) {
             const val = inputEl.value.trim();
             // Save whatever the user entered, or 0 if empty/cleared
@@ -1708,7 +1801,9 @@ async function saveCalculatorDataToSupabase() {
     });
 
     if (plannedEmisPayload.length > 0) {
-        const { error: emiError } = await activeSupabase
+        const {
+            error: emiError
+        } = await activeSupabase
             .from('clhl_planned_emis')
             .insert(plannedEmisPayload);
 
@@ -1734,7 +1829,9 @@ async function saveCalculatorDataToSupabase() {
     })).filter(t => t.trans_date || t.amount > 0);
 
     if (transactionsPayload.length > 0) {
-        const { error: transError } = await activeSupabase
+        const {
+            error: transError
+        } = await activeSupabase
             .from('clhl_actual_transactions')
             .insert(transactionsPayload);
 
@@ -1750,12 +1847,18 @@ async function saveProfileToSupabase(userId) {
         console.error("Supabase client not initialized.");
         return;
     }
-    
+
     try {
-        const { data, error } = await supabaseClient
+        const {
+            data,
+            error
+        } = await supabaseClient
             .from('profiles')
-            .upsert({ id: userId, updated_at: new Date() });
-            
+            .upsert({
+                id: userId,
+                updated_at: new Date()
+            });
+
         if (error) throw error;
         return data;
     } catch (err) {
@@ -1764,7 +1867,7 @@ async function saveProfileToSupabase(userId) {
 }
 
 async function loadCalculatorDataFromSupabase() {
-    
+
     const activeSupabase = window.supabaseClient || window.supabase;
     if (!activeSupabase) {
         console.error("TRACE ERROR: Supabase client not found.");
@@ -1772,20 +1875,28 @@ async function loadCalculatorDataFromSupabase() {
         return;
     }
 
-    const { data: { user }, error: userError } = await activeSupabase.auth.getUser();
-    
+    const {
+        data: {
+            user
+        },
+        error: userError
+    } = await activeSupabase.auth.getUser();
+
     if (userError) {
         console.error("TRACE ERROR: User auth error:", userError);
         hideLoader();
         return;
     }
-    
+
     if (!user) {
         hideLoader();
         return;
     }
 
-    const { data: profiles, error: profileError } = await activeSupabase
+    const {
+        data: profiles,
+        error: profileError
+    } = await activeSupabase
         .from('clhl_profiles')
         .select('*')
         .eq('user_id', user.id)
@@ -1814,22 +1925,22 @@ async function loadCalculatorDataFromSupabase() {
         if (el && val !== null && val !== undefined) el.value = val;
     };
 
-const basicCostInput = document.getElementById('basicCost');
+    const basicCostInput = document.getElementById('basicCost');
 
-if (basicCostInput) {
- const hasSavedManualCost =
-  profile.property_price_method === 'manual' &&
-  profile.basic_cost !== null &&
-  profile.basic_cost !== undefined;
+    if (basicCostInput) {
+        const hasSavedManualCost =
+            profile.property_price_method === 'manual' &&
+            profile.basic_cost !== null &&
+            profile.basic_cost !== undefined;
 
- basicCostInput.dataset.manual = hasSavedManualCost
-  ? 'true'
-  : 'false';
+        basicCostInput.dataset.manual = hasSavedManualCost ?
+            'true' :
+            'false';
 
- if (hasSavedManualCost) {
-  basicCostInput.value = profile.basic_cost;
- }
-}
+        if (hasSavedManualCost) {
+            basicCostInput.value = profile.basic_cost;
+        }
+    }
     setValue('superArea', profile.super_area);
     setValue('carpetArea', profile.carpet_area);
     setValue('pricePerSqft', profile.price_per_sqft);
@@ -1846,15 +1957,27 @@ if (basicCostInput) {
     if (metroToggle && profile.is_metro !== null && profile.is_metro !== undefined) {
         metroToggle.checked = profile.is_metro;
     }
-
-    // Restore GST override status
+// Restore GST rate and normalize the manual override status.
 const gstRateInput = document.getElementById('gstRateInput');
 
 if (gstRateInput) {
- gstRateInput.dataset.manual =
-  profile.gst_manual_override === true ? 'true' : 'false';
+    const savedRate = Number(gstRateInput.value);
+    const suggestedRate = getSuggestedGSTRate();
 
- updateGSTOverrideUI();
+    const isDifferent =
+        Number.isFinite(savedRate) &&
+        Math.abs(savedRate - suggestedRate) >= 0.000001;
+
+    const isManual =
+        profile.gst_manual_override === true && isDifferent;
+
+    gstRateInput.dataset.manual = isManual ? 'true' : 'false';
+
+    if (!isManual) {
+        gstRateInput.value = suggestedRate;
+    }
+
+    updateGSTOverrideUI();
 }
 
     if (profile.moro_type) {
@@ -1871,16 +1994,21 @@ if (gstRateInput) {
     }
 
     // 1. Load Extra Charges
-    const { data: charges, error: chargeError } = await activeSupabase
+    const {
+        data: charges,
+        error: chargeError
+    } = await activeSupabase
         .from('clhl_extra_charges')
         .select('*')
         .eq('profile_id', profile.id)
-        .order('sort_order', { ascending: true });
+        .order('sort_order', {
+            ascending: true
+        });
 
     if (!chargeError && charges && charges.length > 0) {
         const container = document.getElementById('extraChargesContainer');
         if (container) {
-            container.innerHTML = ''; 
+            container.innerHTML = '';
             charges.forEach(c => {
                 const row = createRow(c.charge_name, c.charge_amount, false);
                 container.appendChild(row);
@@ -1889,24 +2017,29 @@ if (gstRateInput) {
     }
 
     // 2. Load Milestones
-    const { data: milestones, error: milestoneError } = await activeSupabase
+    const {
+        data: milestones,
+        error: milestoneError
+    } = await activeSupabase
         .from('clhl_milestones')
         .select('*')
         .eq('profile_id', profile.id)
-        .order('sort_order', { ascending: true });
+        .order('sort_order', {
+            ascending: true
+        });
 
     if (milestoneError) {
         console.error("TRACE ERROR fetching milestones:", milestoneError);
     } else if (milestones && milestones.length > 0) {
         const milestoneBody = document.getElementById('milestoneBody');
         if (milestoneBody) {
-            milestoneBody.innerHTML = ''; 
+            milestoneBody.innerHTML = '';
             milestones.forEach(m => {
                 createMilestoneRow(
-                    m.milestone_name, 
-                    m.milestone_date, 
-                    m.milestone_pct, 
-                    m.loan_amount, 
+                    m.milestone_name,
+                    m.milestone_date,
+                    m.milestone_pct,
+                    m.loan_amount,
                     m.is_part_of_loan
                 );
             });
@@ -1914,7 +2047,10 @@ if (gstRateInput) {
     }
 
     // 3. Load Custom Planned EMIs
-    const { data: savedEmis, error: emiError } = await activeSupabase
+    const {
+        data: savedEmis,
+        error: emiError
+    } = await activeSupabase
         .from('clhl_planned_emis')
         .select('*')
         .eq('profile_id', profile.id);
@@ -1930,33 +2066,38 @@ if (gstRateInput) {
     }
 
     // 4. Load Actual Transaction Ledger Rows
-    const { data: savedTransactions, error: transLoadError } = await activeSupabase
+    const {
+        data: savedTransactions,
+        error: transLoadError
+    } = await activeSupabase
         .from('clhl_actual_transactions')
         .select('*')
         .eq('profile_id', profile.id)
-        .order('sort_order', { ascending: true });
+        .order('sort_order', {
+            ascending: true
+        });
 
     if (!transLoadError && savedTransactions && savedTransactions.length > 0) {
         const tableBody = document.getElementById('transactionBody');
         if (tableBody) {
-            tableBody.innerHTML = ''; 
+            tableBody.innerHTML = '';
             savedTransactions.forEach(t => {
-            addRow(t.trans_date,t.trans_type,t.interest_rate,t.amount,true);
-        });
+                addRow(t.trans_date, t.trans_type, t.interest_rate, t.amount, true);
+            });
         }
     }
 
-updateBasicCost();
-    
+    updateBasicCost();
+
     document
         .querySelectorAll('#milestoneBody .milestone-pct')
         .forEach(el => {
-        el.dispatchEvent(new Event('input'));
+            el.dispatchEvent(new Event('input'));
         });
     runCalculation();
     runActualLedgerCalculation();
     hideLoader();
-    
+
     if (typeof saveStateToUndoStack === 'function') {
         saveStateToUndoStack();
     }
