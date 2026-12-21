@@ -173,7 +173,18 @@ permalink: /calculators/clhl/
                             </div>
 
                         </div>
-                        <div id="extraChargesContainer" class="extra-charges-list"></div>
+                        <!-- Additional Charges Column Headings -->
+<div class="extra-charges-column-headings">
+    <span>Charge</span>
+    <span>Amount</span>
+    <span>Financing</span>
+    <span>GST</span>
+    <span>Final Amount</span>
+    <span></span>
+    <span></span>
+</div>
+
+<div id="extraChargesContainer" class="extra-charges-list"></div>
 
                         <p class="extra-charges-note">
                             Enter amounts excluding GST when selecting Same as Property or Custom Rate.
@@ -2273,6 +2284,56 @@ permalink: /calculators/clhl/
         padding-top: 9px;
         border-left: none;
         border-top: 1px solid var(--border-base);
+    }
+}
+    /* ==========================================================
+   ADDITIONAL CHARGES - FINAL UI REFINEMENTS
+   ========================================================== */
+
+/* Column headings */
+
+.extra-charges-column-headings {
+    display: grid !important;
+
+    grid-template-columns:
+        minmax(0, 140px)
+        minmax(0, 80px)
+        65px
+        85px
+        minmax(0, 105px)
+        28px
+        28px !important;
+
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 6px;
+
+    width: 100%;
+    min-width: 0;
+
+    padding: 0 0 5px 0;
+}
+
+.extra-charges-column-headings span {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+/* Final amount separator */
+
+.extra-charge-final-amount {
+    border-left: 1px solid var(--border-base);
+    padding-left: 8px;
+    text-align: right;
+}
+
+/* Mobile heading behaviour */
+
+@media (max-width: 600px) {
+    .extra-charges-column-headings {
+        display: none !important;
     }
 }
 </style>
