@@ -713,7 +713,9 @@ function createRow(
     row.className = 'extra-charge-card';
 
     row.innerHTML = `
+        <!-- Seven-column compact row -->
         <div class="extra-charge-primary-row">
+
             <input type="text"
                 class="charge-name"
                 placeholder="Charge name"
@@ -725,6 +727,25 @@ function createRow(
                 step="any"
                 placeholder="Amount (₹)"
                 aria-label="Extra charge amount">
+
+            <button type="button"
+                class="extra-charge-status-badge financing-badge"
+                title="Click to edit financing"
+                aria-label="Edit financing">
+                🏦 Loan
+            </button>
+
+            <button type="button"
+                class="extra-charge-status-badge gst-badge"
+                title="Click to edit GST treatment"
+                aria-label="Edit GST treatment">
+                GST · Same
+            </button>
+
+            <span class="extra-charge-final-amount"
+                title="Final amount including applicable GST">
+                ₹ 0
+            </span>
 
             <button type="button"
                 class="extra-charge-expand-btn"
@@ -742,16 +763,14 @@ function createRow(
             </button>
         </div>
 
-        <div class="extra-charge-compact-info">
-            <span class="extra-charge-final-amount">₹ 0</span>
-            <span class="extra-charge-financing-status">Part of Loan</span>
-        </div>
-
+        <!-- Expanded settings -->
         <div class="extra-charge-secondary-row" hidden>
+
             <div class="extra-charge-field">
                 <label>GST Treatment</label>
 
-                <select class="extra-charge-gst-select">
+                <select class="extra-charge-gst-select"
+                    aria-label="GST treatment">
                     <option value="same">Same as Property</option>
                     <option value="none">No Additional GST</option>
                     <option value="custom">Custom Rate</option>
@@ -784,11 +803,13 @@ function createRow(
     const customGstInput = row.querySelector('.extra-charge-custom-gst');
     const loanCheckbox = row.querySelector('.charge-part-of-loan');
     const finalAmountDisplay = row.querySelector('.extra-charge-final-amount');
-    const financingStatus = row.querySelector('.extra-charge-financing-status');
+    const financingBadge = row.querySelector('.financing-badge');
+    const gstBadge = row.querySelector('.gst-badge');
     const expandBtn = row.querySelector('.extra-charge-expand-btn');
     const expandedSection = row.querySelector('.extra-charge-secondary-row');
     const deleteBtn = row.querySelector('.btn-delete');
 
+    // Restore existing values
     nameInput.value = name;
     amountInput.value = amount;
     gstSelect.value = gstTreatment;
@@ -798,19 +819,19 @@ function createRow(
     function setExpanded(expanded) {
         expandedSection.hidden = !expanded;
         row.classList.toggle('is-expanded', expanded);
+
         expandBtn.setAttribute('aria-expanded', String(expanded));
         expandBtn.setAttribute(
             'aria-label',
             expanded ? 'Collapse charge details' : 'Expand charge details'
         );
+
         expandBtn.title = expanded
             ? 'Hide GST and financing details'
             : 'Show GST and financing details';
     }
 
-    expandBtn.addEventListener('click', () => {
-        const shouldExpand = !row.classList.contains('is-expanded');
-
+    function collapseOtherRows() {
         document.querySelectorAll(
             '#extraChargesContainer .extra-charge-card.is-expanded'
         ).forEach(otherRow => {
@@ -818,15 +839,43 @@ function createRow(
                 otherRow.querySelector('.extra-charge-expand-btn')?.click();
             }
         });
+    }
+
+    function toggleExpanded() {
+        const shouldExpand = !row.classList.contains('is-expanded');
+
+        if (shouldExpand) {
+            collapseOtherRows();
+        }
 
         setExpanded(shouldExpand);
+    }
+
+    expandBtn.addEventListener('click', toggleExpanded);
+
+    // Clicking either badge opens its settings.
+    financingBadge.addEventListener('click', () => {
+        collapseOtherRows();
+        setExpanded(true);
+        loanCheckbox.focus();
+    });
+
+    gstBadge.addEventListener('click', () => {
+        collapseOtherRows();
+        setExpanded(true);
+        gstSelect.focus();
     });
 
     function updateChargeUI() {
         const isCustom = gstSelect.value === 'custom';
+
         customGstInput.style.display = isCustom ? 'block' : 'none';
 
-        const baseAmount = Math.max(0, parseFloat(amountInput.value) || 0);
+        const baseAmount = Math.max(
+            0,
+            parseFloat(amountInput.value) || 0
+        );
+
         const propertyGstRate =
             parseFloat(document.getElementById('gstRateInput')?.value) || 0;
 
@@ -835,7 +884,10 @@ function createRow(
         if (gstSelect.value === 'same') {
             rate = propertyGstRate;
         } else if (gstSelect.value === 'custom') {
-            rate = Math.max(0, Math.min(100, parseFloat(customGstInput.value) || 0));
+            rate = Math.max(
+                0,
+                Math.min(100, parseFloat(customGstInput.value) || 0)
+            );
         }
 
         const finalAmount = baseAmount * (1 + rate / 100);
@@ -843,8 +895,18 @@ function createRow(
         finalAmountDisplay.textContent =
             `₹ ${Math.round(finalAmount).toLocaleString('en-IN')}`;
 
-        financingStatus.textContent =
-            loanCheckbox.checked ? 'Part of Loan' : 'Self-funded';
+        // Update financing badge.
+        financingBadge.textContent =
+            loanCheckbox.checked ? '🏦 Loan' : '💳 Self';
+
+        // Update GST badge.
+        if (gstSelect.value === 'same') {
+            gstBadge.textContent = 'GST · Same';
+        } else if (gstSelect.value === 'none') {
+            gstBadge.textContent = 'GST · None';
+        } else {
+            gstBadge.textContent = `GST · ${rate}%`;
+        }
 
         updateExtraChargesSummary();
     }
@@ -854,6 +916,7 @@ function createRow(
         input.addEventListener('change', updateChargeUI);
     });
 
+    // Preserve existing property-cost recalculation.
     amountInput.addEventListener('input', () => {
         calculateTotalPropertyCost();
         runCalculation();
