@@ -1937,10 +1937,6 @@ permalink: /calculators/clhl/
         min-width: 0;
     }
 
-    .extra-charges-list {
-        container-type: inline-size;
-    }
-
     .extra-charge-card {
         display: flex;
         flex-direction: column;
@@ -1962,36 +1958,24 @@ permalink: /calculators/clhl/
    SEVEN-COLUMN PRIMARY ROW
    ========================================================== */
 
-    .extra-charge-primary-row {
-        display: grid;
-
-        grid-template-columns:
-            minmax(0, 1.35fr) minmax(0, 0.75fr) minmax(0, 0.65fr) minmax(0, 0.85fr) minmax(0, 0.95fr) 28px 28px;
-
-        align-items: center;
-        gap: 6px;
-        min-width: 0;
-    }
-
-    /* Charge name and amount */
-
+    .extra-charge-primary-row
     .extra-charge-primary-row .charge-name,
-    .extra-charge-primary-row .charge-amount {
-        width: 100%;
-        min-width: 0;
-        height: 38px;
-        padding: 0 8px;
+.extra-charge-primary-row .charge-amount {
+    width: 100%;
+    min-width: 0;
+    height: 38px;
+    padding: 0 6px;
 
-        background: var(--bg-container);
-        color: var(--brand-primary);
-        border: 1px solid var(--border-base);
-        border-radius: 7px;
+    background: var(--bg-container);
+    color: var(--brand-primary);
+    border: 1px solid var(--border-base);
+    border-radius: 7px;
 
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.82rem;
-        font-weight: 600;
-        box-sizing: border-box;
-    }
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    font-weight: 600;
+    box-sizing: border-box;
+}
 
     .extra-charge-primary-row input:focus {
         outline: none;
@@ -2232,71 +2216,11 @@ permalink: /calculators/clhl/
         color: var(--text-muted);
     }
 
-    /* ==========================================================
-   RESPONSIVE DESIGN
-   ========================================================== */
-
-    /* Use a compact two-line layout when the card is narrow */
-
-    @container (max-width: 650px) {
-        .extra-charge-primary-row {
-            grid-template-columns:
-                minmax(0, 1.3fr) minmax(0, 0.8fr) 28px 28px;
-        }
-
-        .charge-name {
-            grid-column: 1;
-        }
-
-        .charge-amount {
-            grid-column: 2;
-        }
-
-        .financing-badge {
-            grid-column: 1;
-        }
-
-        .gst-badge {
-            grid-column: 2;
-        }
-
-        .extra-charge-final-amount {
-            grid-column: 1 / 3;
-            text-align: left;
-        }
-    }
-
     /* Tablet and mobile */
 
     @media (max-width: 768px) {
         .extra-charges-summary {
             grid-template-columns: repeat(3, minmax(0, 1fr));
-        }
-
-        .extra-charge-primary-row {
-            grid-template-columns:
-                minmax(0, 1.3fr) minmax(0, 0.8fr) 28px 28px;
-        }
-
-        .extra-charge-primary-row .charge-name {
-            grid-column: 1;
-        }
-
-        .extra-charge-primary-row .charge-amount {
-            grid-column: 2;
-        }
-
-        .financing-badge {
-            grid-column: 1;
-        }
-
-        .gst-badge {
-            grid-column: 2;
-        }
-
-        .extra-charge-final-amount {
-            grid-column: 1 / 3;
-            text-align: left;
         }
 
         .extra-charge-secondary-row {
