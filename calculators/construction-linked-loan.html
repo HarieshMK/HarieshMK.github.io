@@ -1844,423 +1844,481 @@ permalink: /calculators/clhl/
 
         box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
     }
-/* ==========================================================
-   ADDITIONAL PROPERTY CHARGES - COMPACT ACCORDION
+
+    /* ==========================================================
+   ADDITIONAL PROPERTY CHARGES - SEVEN COLUMN LAYOUT
    ========================================================== */
 
-.extra-charges-section {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-top: 10px;
-    padding-top: 18px;
-    border-top: 1px solid var(--border-base);
-    min-width: 0;
-}
-
-/* Section heading */
-
-.extra-charges-header {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-}
-
-.extra-charges-header h4 {
-    margin: 0;
-    font-size: 1rem;
-    font-weight: 700;
-    color: var(--text-primary);
-}
-
-.extra-charges-header p {
-    margin: 0;
-    font-size: 0.75rem;
-    line-height: 1.5;
-    color: var(--text-muted);
-}
-
-/* ==========================================================
-   ADDITIONAL CHARGES SUMMARY
-   ========================================================== */
-
-.extra-charges-summary {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-
-    padding: 12px;
-    background: var(--bg-offset);
-    border: 1px solid var(--border-base);
-    border-radius: 10px;
-}
-
-.extra-summary-item {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 0;
-}
-
-.extra-summary-item span {
-    font-size: 0.7rem;
-    font-weight: 600;
-    color: var(--text-secondary);
-    line-height: 1.3;
-}
-
-.extra-summary-item strong {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.88rem;
-    font-weight: 700;
-    color: var(--text-primary);
-    overflow-wrap: anywhere;
-}
-
-.extra-summary-grand-total {
-    padding-left: 10px;
-    border-left: 1px solid var(--border-base);
-}
-
-.extra-summary-grand-total strong {
-    color: var(--brand-primary);
-}
-
-/* ==========================================================
-   COMPACT CHARGE LIST
-   ========================================================== */
-
-.extra-charges-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    min-width: 0;
-}
-
-/* No individual cards */
-
-.extra-charge-card {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-
-    padding: 10px 0;
-
-    background: transparent;
-    border: none;
-    border-bottom: 1px solid var(--border-base);
-    border-radius: 0;
-    box-shadow: none;
-    min-width: 0;
-}
-
-.extra-charge-card:last-child {
-    border-bottom: none;
-}
-
-/* Main row: Name, Amount, Expand, Delete */
-
-.extra-charge-primary-row {
-    display: grid;
-    grid-template-columns:
-        minmax(0, 1.4fr)
-        minmax(0, 1fr)
-        30px
-        30px;
-
-    align-items: center;
-    gap: 7px;
-    min-width: 0;
-}
-
-.extra-charge-primary-row input {
-    width: 100%;
-    min-width: 0;
-    height: 38px;
-    padding: 0 9px;
-
-    background: var(--bg-container);
-    color: var(--brand-primary);
-
-    border: 1px solid var(--border-base);
-    border-radius: 7px;
-
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.82rem;
-    font-weight: 600;
-    box-sizing: border-box;
-}
-
-.extra-charge-primary-row input:focus {
-    outline: none;
-    border-color: var(--brand-primary);
-    box-shadow: 0 0 0 3px
-        color-mix(in srgb, var(--brand-primary) 12%, transparent);
-}
-
-/* ==========================================================
-   EXPAND / COLLAPSE BUTTON
-   ========================================================== */
-
-.extra-charge-expand-btn {
-    width: 30px;
-    height: 34px;
-
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    background: transparent;
-    border: none;
-    border-radius: 7px;
-
-    color: var(--brand-primary);
-    cursor: pointer;
-
-    transition: background-color 0.2s ease;
-}
-
-.extra-charge-expand-btn:hover {
-    background: color-mix(
-        in srgb,
-        var(--brand-primary) 10%,
-        transparent
-    );
-}
-
-.extra-charge-expand-btn:focus-visible {
-    outline: 2px solid var(--brand-primary);
-    outline-offset: 2px;
-}
-
-.extra-charge-chevron {
-    display: inline-block;
-    font-size: 0.7rem;
-    transition: transform 0.2s ease;
-}
-
-.extra-charge-card.is-expanded .extra-charge-chevron {
-    transform: rotate(180deg);
-}
-
-/* ==========================================================
-   DELETE BUTTON
-   ========================================================== */
-
-.extra-charge-primary-row .btn-delete {
-    width: 30px;
-    height: 34px;
-
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    background: transparent;
-    color: var(--color-danger);
-    border: none;
-    border-radius: 7px;
-
-    cursor: pointer;
-}
-
-.extra-charge-primary-row .btn-delete:hover {
-    background: color-mix(
-        in srgb,
-        var(--color-danger) 10%,
-        transparent
-    );
-}
-
-/* ==========================================================
-   COMPACT INFORMATION
-   ========================================================== */
-
-.extra-charge-compact-info {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 6px 12px;
-
-    padding: 0 67px 0 3px;
-    min-width: 0;
-}
-
-.extra-charge-final-amount {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: var(--brand-primary);
-}
-
-.extra-charge-financing-status {
-    font-size: 0.7rem;
-    font-weight: 600;
-    color: var(--text-secondary);
-}
-
-/* ==========================================================
-   EXPANDED GST AND FINANCING CONTROLS
-   ========================================================== */
-
-/* Critical: ensure collapsed sections are hidden */
-
-.extra-charge-secondary-row[hidden] {
-    display: none !important;
-}
-
-.extra-charge-secondary-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 12px;
-
-    margin-top: 8px;
-    padding: 12px;
-
-    background: var(--bg-offset);
-    border-radius: 9px;
-    min-width: 0;
-}
-
-.extra-charge-field {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-    min-width: 0;
-}
-
-.extra-charge-field > label,
-.extra-charge-field > .field-label {
-    font-size: 0.73rem;
-    font-weight: 600;
-    color: var(--text-secondary);
-}
-
-.extra-charge-gst-select {
-    width: 100%;
-    min-width: 0;
-    height: 38px;
-    padding: 0 8px;
-
-    background: var(--bg-container);
-    color: var(--text-primary);
-    border: 1px solid var(--border-base);
-    border-radius: 8px;
-
-    font-size: 0.8rem;
-    cursor: pointer;
-}
-
-.extra-charge-custom-gst {
-    width: 90px;
-    max-width: 100%;
-    height: 38px;
-    padding: 0 8px;
-
-    background: var(--bg-container);
-    color: var(--brand-primary);
-    border: 1px solid var(--border-base);
-    border-radius: 8px;
-
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.85rem;
-    box-sizing: border-box;
-}
-
-.extra-charge-loan-option {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 38px;
-
-    font-size: 0.8rem;
-    color: var(--text-primary);
-    cursor: pointer;
-}
-
-/* ==========================================================
-   GST EXPLANATORY NOTE
-   ========================================================== */
-
-.extra-charges-note {
-    margin: 0;
-    padding: 9px 11px;
-
-    background: var(--bg-offset);
-    border-radius: 8px;
-
-    font-size: 0.72rem;
-    line-height: 1.5;
-    color: var(--text-muted);
-}
-
-/* ==========================================================
-   RESPONSIVE DESIGN
-   ========================================================== */
-
-@media (max-width: 768px) {
-    .extra-charges-summary {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 6px;
-        padding: 10px;
+    .extra-charges-section {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 10px;
+        padding-top: 18px;
+        border-top: 1px solid var(--border-base);
+        min-width: 0;
     }
 
-    .extra-summary-item strong {
-        font-size: 0.78rem;
-    }
+    /* SECTION HEADING */
 
-    .extra-charge-primary-row {
-        grid-template-columns:
-            minmax(0, 1.3fr)
-            minmax(0, 1fr)
-            30px
-            30px;
+    .extra-charges-header {
+        display: flex;
+        flex-direction: column;
         gap: 5px;
     }
 
-    .extra-charge-primary-row input {
-        font-size: 0.76rem;
-        padding: 0 6px;
+    .extra-charges-header h4 {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text-primary);
     }
 
-    .extra-charge-compact-info {
-        padding-right: 65px;
+    .extra-charges-header p {
+        margin: 0;
+        font-size: 0.75rem;
+        line-height: 1.5;
+        color: var(--text-muted);
     }
-}
 
-@media (max-width: 480px) {
+    /* ==========================================================
+   SUMMARY
+   ========================================================== */
+
     .extra-charges-summary {
-        grid-template-columns: 1fr 1fr;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        padding: 12px;
+        background: var(--bg-offset);
+        border: 1px solid var(--border-base);
+        border-radius: 10px;
+    }
+
+    .extra-summary-item {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+    }
+
+    .extra-summary-item span {
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        line-height: 1.3;
+    }
+
+    .extra-summary-item strong {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        overflow-wrap: anywhere;
     }
 
     .extra-summary-grand-total {
-        grid-column: 1 / -1;
-        padding-left: 0;
-        padding-top: 9px;
-        border-left: none;
-        border-top: 1px solid var(--border-base);
+        padding-left: 10px;
+        border-left: 1px solid var(--border-base);
     }
+
+    .extra-summary-grand-total strong {
+        color: var(--brand-primary);
+    }
+
+    /* ==========================================================
+   CHARGE LIST
+   ========================================================== */
+
+    .extra-charges-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        min-width: 0;
+    }
+
+    .extra-charges-list {
+        container-type: inline-size;
+    }
+
+    .extra-charge-card {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        padding: 9px 0;
+        background: transparent;
+        border: none;
+        border-bottom: 1px solid var(--border-base);
+        border-radius: 0;
+        box-shadow: none;
+        min-width: 0;
+    }
+
+    .extra-charge-card:last-child {
+        border-bottom: none;
+    }
+
+    /* ==========================================================
+   SEVEN-COLUMN PRIMARY ROW
+   ========================================================== */
 
     .extra-charge-primary-row {
+        display: grid;
+
         grid-template-columns:
-            minmax(0, 1fr)
-            minmax(0, 0.8fr)
-            28px
-            28px;
-        gap: 4px;
+            minmax(0, 1.35fr) minmax(0, 0.75fr) minmax(0, 0.65fr) minmax(0, 0.85fr) minmax(0, 0.95fr) 28px 28px;
+
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
     }
 
-    .extra-charge-expand-btn,
+    /* Charge name and amount */
+
+    .extra-charge-primary-row .charge-name,
+    .extra-charge-primary-row .charge-amount {
+        width: 100%;
+        min-width: 0;
+        height: 38px;
+        padding: 0 8px;
+
+        background: var(--bg-container);
+        color: var(--brand-primary);
+        border: 1px solid var(--border-base);
+        border-radius: 7px;
+
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.82rem;
+        font-weight: 600;
+        box-sizing: border-box;
+    }
+
+    .extra-charge-primary-row input:focus {
+        outline: none;
+        border-color: var(--brand-primary);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-primary) 12%, transparent);
+    }
+
+    /* ==========================================================
+   STATUS BADGES
+   ========================================================== */
+
+    .extra-charge-status-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 100%;
+        min-width: 0;
+        min-height: 34px;
+        padding: 4px 5px;
+
+        background: color-mix(in srgb,
+                var(--brand-primary) 7%,
+                var(--bg-container));
+
+        color: var(--text-primary);
+        border: 1px solid var(--border-base);
+        border-radius: 7px;
+
+        font-family: inherit;
+        font-size: 0.78rem;
+        font-weight: 600;
+
+        cursor: pointer;
+        white-space: nowrap;
+
+        transition:
+            background-color 0.2s ease,
+            border-color 0.2s ease;
+    }
+
+    .extra-charge-status-badge:hover {
+        background: color-mix(in srgb,
+                var(--brand-primary) 14%,
+                var(--bg-container));
+
+        border-color: var(--brand-primary);
+    }
+
+    .extra-charge-status-badge:focus-visible {
+        outline: 2px solid var(--brand-primary);
+        outline-offset: 2px;
+    }
+
+    .financing-badge {
+        color: var(--text-primary);
+    }
+
+    .gst-badge {
+        color: var(--brand-primary);
+    }
+
+    /* ==========================================================
+   FINAL AMOUNT
+   ========================================================== */
+
+    .extra-charge-final-amount {
+        display: block;
+        min-width: 0;
+
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--brand-primary);
+
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    /* ==========================================================
+   EXPAND BUTTON
+   ========================================================== */
+
+    .extra-charge-expand-btn {
+        width: 28px;
+        height: 34px;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        background: transparent;
+        border: none;
+        border-radius: 7px;
+
+        color: var(--brand-primary);
+        cursor: pointer;
+    }
+
+    .extra-charge-expand-btn:hover {
+        background: color-mix(in srgb,
+                var(--brand-primary) 10%,
+                transparent);
+    }
+
+    .extra-charge-chevron {
+        display: inline-block;
+        font-size: 0.7rem;
+        transition: transform 0.2s ease;
+    }
+
+    .extra-charge-card.is-expanded .extra-charge-chevron {
+        transform: rotate(180deg);
+    }
+
+    /* ==========================================================
+   DELETE BUTTON
+   ========================================================== */
+
     .extra-charge-primary-row .btn-delete {
         width: 28px;
+        height: 34px;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        background: transparent;
+        color: var(--color-danger);
+        border: none;
+        border-radius: 7px;
+        cursor: pointer;
     }
 
-    .extra-charge-compact-info {
-        padding-right: 0;
+    .extra-charge-primary-row .btn-delete:hover {
+        background: color-mix(in srgb,
+                var(--color-danger) 10%,
+                transparent);
+    }
+
+    /* ==========================================================
+   EXPANDED SETTINGS
+   ========================================================== */
+
+    .extra-charge-secondary-row[hidden] {
+        display: none !important;
     }
 
     .extra-charge-secondary-row {
-        grid-template-columns: 1fr;
+        display: grid;
+        grid-template-columns:
+            minmax(0, 1fr) minmax(0, 1fr);
+
+        gap: 14px;
+        margin-top: 10px;
+        padding: 12px;
+
+        background: var(--bg-offset);
+        border-radius: 9px;
+        min-width: 0;
     }
-}
+
+    .extra-charge-field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        min-width: 0;
+    }
+
+    .extra-charge-field>label,
+    .extra-charge-field>.field-label {
+        font-size: 0.73rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+
+    /* GST dropdown */
+
+    .extra-charge-gst-select {
+        width: 100%;
+        min-width: 0;
+        height: 38px;
+        padding: 0 8px;
+
+        background: var(--bg-container);
+        color: var(--text-primary);
+        border: 1px solid var(--border-base);
+        border-radius: 8px;
+
+        font-size: 0.8rem;
+        cursor: pointer;
+    }
+
+    /* Custom GST input */
+
+    .extra-charge-custom-gst {
+        width: 90px;
+        max-width: 100%;
+        height: 38px;
+        padding: 0 8px;
+
+        background: var(--bg-container);
+        color: var(--brand-primary);
+        border: 1px solid var(--border-base);
+        border-radius: 8px;
+
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.85rem;
+        box-sizing: border-box;
+    }
+
+    /* Financing checkbox */
+
+    .extra-charge-loan-option {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 38px;
+
+        font-size: 0.8rem;
+        color: var(--text-primary);
+        cursor: pointer;
+    }
+
+    /* ==========================================================
+   EXPLANATORY NOTE
+   ========================================================== */
+
+    .extra-charges-note {
+        margin: 0;
+        padding: 9px 11px;
+
+        background: var(--bg-offset);
+        border-radius: 8px;
+
+        font-size: 0.72rem;
+        line-height: 1.5;
+        color: var(--text-muted);
+    }
+
+    /* ==========================================================
+   RESPONSIVE DESIGN
+   ========================================================== */
+
+    /* Use a compact two-line layout when the card is narrow */
+
+    @container (max-width: 650px) {
+        .extra-charge-primary-row {
+            grid-template-columns:
+                minmax(0, 1.3fr) minmax(0, 0.8fr) 28px 28px;
+        }
+
+        .charge-name {
+            grid-column: 1;
+        }
+
+        .charge-amount {
+            grid-column: 2;
+        }
+
+        .financing-badge {
+            grid-column: 1;
+        }
+
+        .gst-badge {
+            grid-column: 2;
+        }
+
+        .extra-charge-final-amount {
+            grid-column: 1 / 3;
+            text-align: left;
+        }
+    }
+
+    /* Tablet and mobile */
+
+    @media (max-width: 768px) {
+        .extra-charges-summary {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .extra-charge-primary-row {
+            grid-template-columns:
+                minmax(0, 1.3fr) minmax(0, 0.8fr) 28px 28px;
+        }
+
+        .extra-charge-primary-row .charge-name {
+            grid-column: 1;
+        }
+
+        .extra-charge-primary-row .charge-amount {
+            grid-column: 2;
+        }
+
+        .financing-badge {
+            grid-column: 1;
+        }
+
+        .gst-badge {
+            grid-column: 2;
+        }
+
+        .extra-charge-final-amount {
+            grid-column: 1 / 3;
+            text-align: left;
+        }
+
+        .extra-charge-secondary-row {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .extra-charges-summary {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .extra-summary-grand-total {
+            grid-column: 1 / -1;
+            padding-left: 0;
+            padding-top: 9px;
+            border-left: none;
+            border-top: 1px solid var(--border-base);
+        }
+
+        .extra-charge-secondary-row {
+            grid-template-columns: 1fr;
+        }
+    }
 </style>
