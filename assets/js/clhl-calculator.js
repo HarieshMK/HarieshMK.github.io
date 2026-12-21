@@ -812,6 +812,9 @@ function createRow(
     // Restore existing values
     nameInput.value = name;
     amountInput.value = amount;
+    nameInput.title = nameInput.value;
+    nameInput.addEventListener('input', () => {nameInput.title = nameInput.value;});
+
     gstSelect.value = gstTreatment;
     customGstInput.value = customGstRate;
     loanCheckbox.checked = isPartOfLoan;
