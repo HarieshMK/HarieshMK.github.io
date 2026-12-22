@@ -2337,4 +2337,79 @@ permalink: /calculators/clhl/
         display: none !important;
     }
 }
+    /* ==========================================================
+   MILESTONE LOAN - COMPACT AUTO / MANUAL CONTROLS
+   ========================================================== */
+
+.milestone-loan-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+}
+
+.milestone-loan-controls .milestone-loan-amount {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+}
+
+/* Small amber indicator */
+
+.milestone-manual-badge {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    min-width: 7px;
+    border-radius: 50%;
+    background: #f59e0b;
+    flex-shrink: 0;
+    cursor: help;
+}
+
+/* Compact reset button */
+
+.milestone-auto-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 30px;
+    height: 34px;
+    min-width: 30px;
+    padding: 0;
+
+    background: color-mix(
+        in srgb,
+        var(--brand-primary) 7%,
+        var(--bg-container)
+    );
+
+    color: var(--brand-primary);
+    border: 1px solid var(--border-base);
+    border-radius: 7px;
+
+    font-size: 1.1rem;
+    cursor: pointer;
+    flex-shrink: 0;
+
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.milestone-auto-btn:hover {
+    background: color-mix(
+        in srgb,
+        var(--brand-primary) 14%,
+        var(--bg-container)
+    );
+    border-color: var(--brand-primary);
+}
+
+.milestone-auto-btn:focus-visible {
+    outline: 2px solid var(--brand-primary);
+    outline-offset: 2px;
+}
 </style>
