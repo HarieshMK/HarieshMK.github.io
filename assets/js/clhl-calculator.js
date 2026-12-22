@@ -1100,70 +1100,64 @@ function createMilestoneRow(
     pct = '',
     loanAmt = '',
     isPartOfLoan = true,
-    ownContribution = 0
+    ownContribution = 0,
+    isManual = false
 ) {
     const milestoneBody = document.getElementById('milestoneBody');
-
     if (!milestoneBody) return null;
 
     const row = document.createElement('tr');
 
     row.innerHTML = `
         <td>
-            <input type="text"
-                class="milestone-name"
-                placeholder="e.g. Plinth">
+            <input type="text" class="milestone-name" placeholder="e.g. Plinth">
         </td>
 
         <td>
-            <input type="date"
-                class="milestone-date">
+            <input type="date" class="milestone-date">
         </td>
 
         <td>
-            <input type="number"
-                class="milestone-pct"
-                min="0"
-                max="100"
-                step="any"
-                placeholder="%">
+            <input type="number" class="milestone-pct"
+                min="0" max="100" step="any" placeholder="%">
         </td>
 
         <td>
-            <input type="number"
-                class="milestone-own-contribution"
-                min="0"
-                step="any"
-                value="0"
-                placeholder="₹"
-                aria-label="Own contribution amount">
+            <input type="number" class="milestone-own-contribution"
+                min="0" step="any" value="0" placeholder="₹">
         </td>
 
         <td>
-            <input type="number"
-                class="milestone-loan-amount"
-                min="0"
-                step="any"
-                placeholder="₹"
-                aria-label="Milestone loan amount">
+            <div class="milestone-loan-controls">
+                <input type="number" class="milestone-loan-amount"
+                    min="0" step="any" placeholder="₹">
+
+                <button type="button"
+                    class="milestone-auto-btn basic-cost-reset"
+                    title="Restore automatic milestone loan calculation"
+                    style="display:none;">
+                    <span class="auto-icon" aria-hidden="true">↻</span>
+                    <span>Auto</span>
+                </button>
+            </div>
+
+            <span class="milestone-manual-badge manual-override-badge"
+                style="display:none;">
+                <span class="manual-status-dot"></span>
+                Manually changed
+            </span>
         </td>
 
         <td style="text-align:center;">
-            <input type="checkbox"
-                class="part-of-loan-check">
+            <input type="checkbox" class="part-of-loan-check">
         </td>
 
         <td class="milestone-actions" style="overflow:visible;">
             <button type="button" class="btn-dots">⋮</button>
 
             <div class="action-menu" style="display:none;">
-                <button type="button" class="btn-duplicate">
-                    Duplicate
-                </button>
-
-                <button type="button" class="btn-menu-delete">
-                    Delete
-                </button>
+                <button type="button" class="btn-duplicate">Duplicate</button>
+                <button type="button" class="btn-menu-delete">Delete</button>
             </div>
         </td>
     `;
@@ -1175,10 +1169,13 @@ function createMilestoneRow(
     const loanAmtInput = row.querySelector('.milestone-loan-amount');
     const checkInput = row.querySelector('.part-of-loan-check');
 
+    const autoBtn = row.querySelector('.milestone-auto-btn');
+    const manualBadge = row.querySelector('.milestone-manual-badge');
+
     const dotsBtn = row.querySelector('.btn-dots');
     const menu = row.querySelector('.action-menu');
 
-    // Restore existing milestone values.
+    // Restore saved values.
     nameInput.value = name;
     dateInput.value = date;
     pctInput.value = pct;
@@ -1186,13 +1183,14 @@ function createMilestoneRow(
     loanAmtInput.value = loanAmt;
     checkInput.checked = isPartOfLoan;
 
-    // Preserve previously saved loan amounts.
-    // We cannot yet distinguish saved automatic values
-    // from saved manual values.
-    loanAmtInput.dataset.manual =
-        loanAmt !== '' && loanAmt !== null && loanAmt !== undefined ?
-        'true' :
-        'false';
+    loanAmtInput.dataset.manual = isManual ? 'true' : 'false';
+
+    function updateManualUI() {
+        const manual = loanAmtInput.dataset.manual === 'true';
+
+        autoBtn.style.display = manual ? 'inline-flex' : 'none';
+        manualBadge.style.display = manual ? 'inline-flex' : 'none';
+    }
 
     function getMilestoneValue() {
         const percentage = Math.max(
@@ -1207,13 +1205,15 @@ function createMilestoneRow(
         if (!checkInput.checked) {
             loanAmtInput.value = 0;
             loanAmtInput.disabled = true;
+            updateManualUI();
             return;
         }
 
         loanAmtInput.disabled = false;
 
-        // Never overwrite manually entered loan amounts.
+        // Preserve manually overridden amounts.
         if (loanAmtInput.dataset.manual === 'true') {
+            updateManualUI();
             return;
         }
 
@@ -1231,21 +1231,23 @@ function createMilestoneRow(
 
         loanAmtInput.value =
             Math.round(calculatedLoanAmount * 100) / 100;
+
+        updateManualUI();
     }
 
-    // Changing milestone percentage.
+    // Milestone percentage changes.
     pctInput.addEventListener('input', () => {
         updateMilestoneLoanAmount();
         runCalculation();
     });
 
-    // Changing own contribution.
+    // Own Contribution changes.
     ownInput.addEventListener('input', () => {
         updateMilestoneLoanAmount();
         runCalculation();
     });
 
-    // Changing Part of Loan selection.
+    // Financing checkbox changes.
     checkInput.addEventListener('change', () => {
         updateMilestoneLoanAmount();
         runCalculation();
@@ -1254,20 +1256,26 @@ function createMilestoneRow(
     // Manual loan amount override.
     loanAmtInput.addEventListener('input', () => {
         loanAmtInput.dataset.manual = 'true';
+        updateManualUI();
         runCalculation();
     });
 
-    // Allow future recalculation of automatic milestones.
+    // Restore automatic mode.
+    autoBtn.addEventListener('click', () => {
+        loanAmtInput.dataset.manual = 'false';
+        updateMilestoneLoanAmount();
+        runCalculation();
+    });
+
+    // Allow future refresh of automatic milestone amounts.
     row.refreshMilestoneAmount = updateMilestoneLoanAmount;
 
-    // Existing action menu behaviour.
+    // Existing action menu.
     dotsBtn.addEventListener('click', (e) => {
         e.stopPropagation();
 
         document.querySelectorAll('.action-menu').forEach(m => {
-            if (m !== menu) {
-                m.style.display = 'none';
-            }
+            if (m !== menu) m.style.display = 'none';
         });
 
         menu.style.display =
@@ -1286,7 +1294,8 @@ function createMilestoneRow(
             pctInput.value,
             loanAmtInput.value,
             checkInput.checked,
-            ownInput.value
+            ownInput.value,
+            loanAmtInput.dataset.manual === 'true'
         );
 
         menu.style.display = 'none';
@@ -1298,6 +1307,7 @@ function createMilestoneRow(
     milestoneBody.appendChild(row);
 
     updateMilestoneLoanAmount();
+    updateManualUI();
 
     return row;
 }
@@ -2186,6 +2196,7 @@ async function saveCalculatorDataToSupabase() {
         carpet_area: parseFloat(document.getElementById('carpetArea')?.value) || null,
         price_per_sqft: parseFloat(document.getElementById('pricePerSqft')?.value) || null,
         loan_amount: parseFloat(document.getElementById('loanAmount')?.value) || null,
+        loan_amount_manual: row.querySelector('.milestone-loan-amount')?.dataset.manual === 'true',
         interest_rate: parseFloat(document.getElementById('interestRate')?.value) || null,
         tenure_years: parseInt(document.getElementById('tenureYears')?.value) || null,
         loan_start_date: document.getElementById('loanStartDate')?.value || null,
@@ -2596,6 +2607,7 @@ async function loadCalculatorDataFromSupabase() {
                     m.loan_amount,
                     m.is_part_of_loan,
                     m.own_contribution ?? 0
+                    m.loan_amount_manual ?? false
                 );
             });
         }
