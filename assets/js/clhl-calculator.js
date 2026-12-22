@@ -2062,13 +2062,26 @@ async function saveCalculatorDataToSupabase() {
 
     const chargeRows = document.querySelectorAll('#extraChargesContainer .extra-charge-card');
     const chargesPayload = Array.from(chargeRows).map((row, index) => ({
-        profile_id: profileId,
-        charge_name: row.querySelector('.charge-name')?.value || '',
-        charge_amount: parseFloat(row.querySelector('.charge-amount')?.value) || 0,
-        add_to_cost: true,
-        sort_order: index,
-        updated_at: new Date().toISOString()
-    })).filter(c => c.charge_name || c.charge_amount > 0);
+    profile_id: profileId,
+
+    charge_name: row.querySelector('.charge-name')?.value || '',
+    charge_amount: parseFloat(row.querySelector('.charge-amount')?.value) || 0,
+
+    gst_treatment:
+        row.querySelector('.extra-charge-gst-select')?.value || 'same',
+
+    custom_gst_rate:
+        row.querySelector('.extra-charge-gst-select')?.value === 'custom'
+            ? (parseFloat(row.querySelector('.extra-charge-custom-gst')?.value) || 0)
+            : null,
+
+    is_part_of_loan:
+        row.querySelector('.charge-part-of-loan')?.checked ?? true,
+
+    add_to_cost: true,
+    sort_order: index,
+    updated_at: new Date().toISOString()
+})).filter(c => c.charge_name || c.charge_amount > 0);
 
     if (chargesPayload.length > 0) {
         const {
@@ -2317,9 +2330,17 @@ if (gstRateInput) {
         if (container) {
             container.innerHTML = '';
             charges.forEach(c => {
-                const row = createRow(c.charge_name, c.charge_amount, false);
-                container.appendChild(row);
-            });
+    const row = createRow(
+        c.charge_name,
+        c.charge_amount,
+        false,
+        c.gst_treatment ?? 'same',
+        c.custom_gst_rate ?? '',
+        c.is_part_of_loan ?? true
+    );
+
+    container.appendChild(row);
+});
         }
     }
 refreshExtraChargeDisplays();
