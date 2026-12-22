@@ -1128,25 +1128,31 @@ function createMilestoneRow(
         </td>
 
         <td>
-            <div class="milestone-loan-controls">
-                <input type="number" class="milestone-loan-amount"
-                    min="0" step="any" placeholder="₹">
+         <td>
+    <div class="milestone-loan-controls">
 
-                <button type="button"
-                    class="milestone-auto-btn basic-cost-reset"
-                    title="Restore automatic milestone loan calculation"
-                    style="display:none;">
-                    <span class="auto-icon" aria-hidden="true">↻</span>
-                    <span>Auto</span>
-                </button>
-            </div>
+        <input type="number"
+            class="milestone-loan-amount"
+            min="0"
+            step="any"
+            placeholder="₹">
 
-            <span class="milestone-manual-badge manual-override-badge"
-                style="display:none;">
-                <span class="manual-status-dot"></span>
-                Manually changed
-            </span>
-        </td>
+        <span class="milestone-manual-badge"
+            title="Manually changed. Click the reset arrow to restore automatic calculation."
+            aria-label="Manually changed"
+            style="display:none;">
+        </span>
+
+        <button type="button"
+            class="milestone-auto-btn"
+            title="Restore automatic milestone loan calculation"
+            aria-label="Restore automatic milestone loan calculation"
+            style="display:none;">
+            ↻
+        </button>
+
+    </div>
+</td>
 
         <td style="text-align:center;">
             <input type="checkbox" class="part-of-loan-check">
