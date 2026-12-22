@@ -2196,7 +2196,6 @@ async function saveCalculatorDataToSupabase() {
         carpet_area: parseFloat(document.getElementById('carpetArea')?.value) || null,
         price_per_sqft: parseFloat(document.getElementById('pricePerSqft')?.value) || null,
         loan_amount: parseFloat(document.getElementById('loanAmount')?.value) || null,
-        loan_amount_manual: row.querySelector('.milestone-loan-amount')?.dataset.manual === 'true',
         interest_rate: parseFloat(document.getElementById('interestRate')?.value) || null,
         tenure_years: parseInt(document.getElementById('tenureYears')?.value) || null,
         loan_start_date: document.getElementById('loanStartDate')?.value || null,
@@ -2274,7 +2273,7 @@ async function saveCalculatorDataToSupabase() {
         ) || 0,
 
         loan_amount: parseFloat(row.querySelector('.milestone-loan-amount')?.value) || 0,
-
+        loan_amount_manual: row.querySelector('.milestone-loan-amount')?.dataset.manual === 'true',
         is_part_of_loan: row.querySelector('.part-of-loan-check')?.checked ?? true,
 
         sort_order: index
@@ -2606,7 +2605,7 @@ async function loadCalculatorDataFromSupabase() {
                     m.milestone_pct,
                     m.loan_amount,
                     m.is_part_of_loan,
-                    m.own_contribution ?? 0
+                    m.own_contribution ?? 0,
                     m.loan_amount_manual ?? false
                 );
             });
