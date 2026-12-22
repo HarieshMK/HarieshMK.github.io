@@ -513,6 +513,47 @@ function auditLoanMath(scheduleData, initialLoanAmount, annualInterestRate) {
     console.groupEnd();
 }
 
+function getAdditionalChargesTotals() {
+    let baseTotal = 0;
+    let gstTotal = 0;
+
+    const propertyGstRate =
+        parseFloat(document.getElementById('gstRateInput')?.value) || 0;
+
+    document.querySelectorAll(
+        '#extraChargesContainer .extra-charge-card'
+    ).forEach(row => {
+        const amount = Math.max(
+            0,
+            parseFloat(row.querySelector('.charge-amount')?.value) || 0
+        );
+
+        const treatment =
+            row.querySelector('.extra-charge-gst-select')?.value || 'same';
+
+        let rate = 0;
+
+        if (treatment === 'same') {
+            rate = propertyGstRate;
+        } else if (treatment === 'custom') {
+            rate = parseFloat(
+                row.querySelector('.extra-charge-custom-gst')?.value
+            ) || 0;
+        }
+
+        rate = Math.max(0, Math.min(100, rate));
+
+        baseTotal += amount;
+        gstTotal += amount * rate / 100;
+    });
+
+    return {
+        baseTotal,
+        gstTotal,
+        grandTotal: baseTotal + gstTotal
+    };
+}
+
 function getTotalPropertyCostValue() {
     updateGSTRateAuto();
 
@@ -522,22 +563,14 @@ function getTotalPropertyCostValue() {
     const gstRate =
         parseFloat(document.getElementById('gstRateInput')?.value) || 0;
 
-    let extraChargesTotal = 0;
+    const propertyGstAmount = basic * gstRate / 100;
 
-    document.querySelectorAll('#extraChargesContainer .extra-charge-card')
-        .forEach(row => {
-            extraChargesTotal +=
-                parseFloat(row.querySelector('.charge-amount')?.value) || 0;
-        });
+    const additionalCharges = getAdditionalChargesTotals();
 
-    const gstAmount = basic * gstRate / 100;
-
-    return basic + gstAmount + extraChargesTotal;
+    return basic + propertyGstAmount + additionalCharges.grandTotal;
 }
-
 function calculateTotalPropertyCost() {
     updateGSTRateAuto();
-    refreshExtraChargeDisplays();
 
     const basic =
         parseFloat(document.getElementById('basicCost')?.value) || 0;
@@ -545,29 +578,28 @@ function calculateTotalPropertyCost() {
     const gstRate =
         parseFloat(document.getElementById('gstRateInput')?.value) || 0;
 
-    let extraChargesTotal = 0;
+    const propertyGstAmount = basic * gstRate / 100;
 
-    document.querySelectorAll('#extraChargesContainer .extra-charge-card')
-        .forEach(row => {
-            extraChargesTotal +=
-                parseFloat(row.querySelector('.charge-amount')?.value) || 0;
-        });
+    const additionalCharges = getAdditionalChargesTotals();
 
-    const gstAmount = basic * gstRate / 100;
-    const totalCost = basic + gstAmount + extraChargesTotal;
+    const totalCost =
+        basic +
+        propertyGstAmount +
+        additionalCharges.grandTotal;
 
     const gstDisplay = document.getElementById('gstAmountDisplay');
     const totalDisplay = document.getElementById('totalPropertyCost');
 
     if (gstDisplay) {
         gstDisplay.value =
-            `₹ ${Math.round(gstAmount).toLocaleString('en-IN')}`;
+            `₹ ${Math.round(propertyGstAmount).toLocaleString('en-IN')}`;
     }
 
     if (totalDisplay) {
         totalDisplay.value =
             `₹ ${Math.round(totalCost).toLocaleString('en-IN')}`;
     }
+    refreshExtraChargeDisplays();
 
     return totalCost;
 }
