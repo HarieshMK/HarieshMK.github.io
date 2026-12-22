@@ -1128,7 +1128,6 @@ function createMilestoneRow(
         </td>
 
         <td>
-         <td>
     <div class="milestone-loan-controls">
 
         <input type="number"
