@@ -946,16 +946,32 @@ function createRow(
         updateExtraChargesSummary();
     }
 
-    [amountInput, gstSelect, customGstInput, loanCheckbox].forEach(input => {
-        input.addEventListener('input', updateChargeUI);
-        input.addEventListener('change', updateChargeUI);
-    });
+    // Recalculate after the user stops typing.
+let chargeUpdateTimer;
 
-    // Preserve existing property-cost recalculation.
-    amountInput.addEventListener('input', () => {
-        calculateTotalPropertyCost();
-        runCalculation();
-    });
+function commitChargeChanges() {
+    clearTimeout(chargeUpdateTimer);
+    updateChargeUI();
+    calculateTotalPropertyCost();
+    runCalculation();
+}
+
+function scheduleChargeUpdate() {
+    clearTimeout(chargeUpdateTimer);
+    chargeUpdateTimer = setTimeout(commitChargeChanges, 600);
+}
+
+// Amount: wait until typing stops, or recalculate on leaving the field.
+amountInput.addEventListener('input', scheduleChargeUpdate);
+amountInput.addEventListener('blur', commitChargeChanges);
+
+// Custom GST: same delayed behaviour.
+customGstInput.addEventListener('input', scheduleChargeUpdate);
+customGstInput.addEventListener('blur', commitChargeChanges);
+
+// Dropdown and checkbox: recalculate immediately.
+gstSelect.addEventListener('change', commitChargeChanges);
+loanCheckbox.addEventListener('change', commitChargeChanges);
 
     deleteBtn.addEventListener('click', () => {
         row.remove();
