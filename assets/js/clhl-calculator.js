@@ -85,32 +85,32 @@ document.addEventListener('DOMContentLoaded', () => {
             input.addEventListener('input', updateToolbarButtonStates);
         }
     });
-    
+
     const gstRateInput = document.getElementById('gstRateInput');
     const resetGSTBtn = document.getElementById('resetGSTBtn');
-        gstRateInput.addEventListener('change', () => {
-            const enteredRate = Number(gstRateInput.value);
-            const suggestedRate = getSuggestedGSTRate();
+    gstRateInput.addEventListener('change', () => {
+        const enteredRate = Number(gstRateInput.value);
+        const suggestedRate = getSuggestedGSTRate();
 
-            if (
-                gstRateInput.value.trim() === '' ||
-                !Number.isFinite(enteredRate) ||
-                enteredRate < 0 ||
-                enteredRate > 100
-            ) {
-                gstRateInput.value = suggestedRate;
-                gstRateInput.dataset.manual = 'false';
-            } else {
-                gstRateInput.dataset.manual =
-                    Math.abs(enteredRate - suggestedRate) < 0.000001 ?
-                    'false' :
-                    'true';
-            }
+        if (
+            gstRateInput.value.trim() === '' ||
+            !Number.isFinite(enteredRate) ||
+            enteredRate < 0 ||
+            enteredRate > 100
+        ) {
+            gstRateInput.value = suggestedRate;
+            gstRateInput.dataset.manual = 'false';
+        } else {
+            gstRateInput.dataset.manual =
+                Math.abs(enteredRate - suggestedRate) < 0.000001 ?
+                'false' :
+                'true';
+        }
 
-            updateGSTOverrideUI();
-            calculateTotalPropertyCost();
-            runCalculation();
-        });
+        updateGSTOverrideUI();
+        calculateTotalPropertyCost();
+        runCalculation();
+    });
 
     if (resetGSTBtn) {
         resetGSTBtn.addEventListener('click', () => {
@@ -126,13 +126,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const carpetAreaInput = document.getElementById('carpetArea');
 
     if (carpetAreaInput) {
-    carpetAreaInput.addEventListener('input', () => {
-        resetGSTToAutomatic();
+        carpetAreaInput.addEventListener('input', () => {
+            resetGSTToAutomatic();
 
-        calculateTotalPropertyCost();
-        runCalculation();
-    });
-}
+            calculateTotalPropertyCost();
+            runCalculation();
+        });
+    }
 
     updateToolbarButtonStates();
 
@@ -158,17 +158,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Detect manual Basic Cost entry.
     if (basicCost) {
-    basicCost.addEventListener('input', () => {
-        basicCost.dataset.manual = 'true';
+        basicCost.addEventListener('input', () => {
+            basicCost.dataset.manual = 'true';
 
-        // Changing Basic Cost affects GST eligibility.
-        resetGSTToAutomatic();
+            // Changing Basic Cost affects GST eligibility.
+            resetGSTToAutomatic();
 
-        updateBasicCostOverrideUI();
-        calculateTotalPropertyCost();
-        runCalculation();
-    });
-}
+            updateBasicCostOverrideUI();
+            calculateTotalPropertyCost();
+            runCalculation();
+        });
+    }
 
     // Restore automatic calculation when requested.
     if (resetBasicCostBtn) {
@@ -191,19 +191,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const container = document.getElementById('extraChargesContainer');
 
     if (addChargeBtn && container) {
-    addChargeBtn.addEventListener('click', () => {
-        const newRow = createRow('', '', false);
-        container.appendChild(newRow);
+        addChargeBtn.addEventListener('click', () => {
+            const newRow = createRow('', '', false);
+            container.appendChild(newRow);
 
-        updateExtraChargesSummary();
+            updateExtraChargesSummary();
 
-        newRow.querySelector('.extra-charge-expand-btn')?.click();
-        newRow.querySelector('.charge-name')?.focus();
+            newRow.querySelector('.extra-charge-expand-btn')?.click();
+            newRow.querySelector('.charge-name')?.focus();
 
-        calculateTotalPropertyCost();
-        runCalculation();
-    });
-}
+            calculateTotalPropertyCost();
+            runCalculation();
+        });
+    }
 
     // --- HOOK RANGE TOOLBAR BUTTONS ---
     const applyRangeBtn = document.getElementById('applyRangeBtn');
@@ -473,9 +473,9 @@ function updateGSTOverrideUI() {
         badge.style.display = isManual ? 'inline-flex' : 'none';
     }
 
-    gstInput.title = isManual
-        ? 'Custom GST rate entered'
-        : 'Automatically suggested GST rate';
+    gstInput.title = isManual ?
+        'Custom GST rate entered' :
+        'Automatically suggested GST rate';
 }
 
 function auditLoanMath(scheduleData, initialLoanAmount, annualInterestRate) {
@@ -569,6 +569,7 @@ function getTotalPropertyCostValue() {
 
     return basic + propertyGstAmount + additionalCharges.grandTotal;
 }
+
 function calculateTotalPropertyCost() {
     updateGSTRateAuto();
 
@@ -845,7 +846,9 @@ function createRow(
     nameInput.value = name;
     amountInput.value = amount;
     nameInput.title = nameInput.value;
-    nameInput.addEventListener('input', () => {nameInput.title = nameInput.value;});
+    nameInput.addEventListener('input', () => {
+        nameInput.title = nameInput.value;
+    });
 
     gstSelect.value = gstTreatment;
     customGstInput.value = customGstRate;
@@ -861,9 +864,9 @@ function createRow(
             expanded ? 'Collapse charge details' : 'Expand charge details'
         );
 
-        expandBtn.title = expanded
-            ? 'Hide GST and financing details'
-            : 'Show GST and financing details';
+        expandBtn.title = expanded ?
+            'Hide GST and financing details' :
+            'Show GST and financing details';
     }
 
     function collapseOtherRows() {
@@ -947,31 +950,31 @@ function createRow(
     }
 
     // Recalculate after the user stops typing.
-let chargeUpdateTimer;
+    let chargeUpdateTimer;
 
-function commitChargeChanges() {
-    clearTimeout(chargeUpdateTimer);
-    updateChargeUI();
-    calculateTotalPropertyCost();
-    runCalculation();
-}
+    function commitChargeChanges() {
+        clearTimeout(chargeUpdateTimer);
+        updateChargeUI();
+        calculateTotalPropertyCost();
+        runCalculation();
+    }
 
-function scheduleChargeUpdate() {
-    clearTimeout(chargeUpdateTimer);
-    chargeUpdateTimer = setTimeout(commitChargeChanges, 600);
-}
+    function scheduleChargeUpdate() {
+        clearTimeout(chargeUpdateTimer);
+        chargeUpdateTimer = setTimeout(commitChargeChanges, 600);
+    }
 
-// Amount: wait until typing stops, or recalculate on leaving the field.
-amountInput.addEventListener('input', scheduleChargeUpdate);
-amountInput.addEventListener('blur', commitChargeChanges);
+    // Amount: wait until typing stops, or recalculate on leaving the field.
+    amountInput.addEventListener('input', scheduleChargeUpdate);
+    amountInput.addEventListener('blur', commitChargeChanges);
 
-// Custom GST: same delayed behaviour.
-customGstInput.addEventListener('input', scheduleChargeUpdate);
-customGstInput.addEventListener('blur', commitChargeChanges);
+    // Custom GST: same delayed behaviour.
+    customGstInput.addEventListener('input', scheduleChargeUpdate);
+    customGstInput.addEventListener('blur', commitChargeChanges);
 
-// Dropdown and checkbox: recalculate immediately.
-gstSelect.addEventListener('change', commitChargeChanges);
-loanCheckbox.addEventListener('change', commitChargeChanges);
+    // Dropdown and checkbox: recalculate immediately.
+    gstSelect.addEventListener('change', commitChargeChanges);
+    loanCheckbox.addEventListener('change', commitChargeChanges);
 
     deleteBtn.addEventListener('click', () => {
         row.remove();
@@ -1043,67 +1046,232 @@ function refreshExtraChargeDisplays() {
     updateExtraChargesSummary();
 }
 
-function createMilestoneRow(name = '', date = '', pct = '', loanAmt = '', isPartOfLoan = true) {
+function getLoanEligiblePropertyCost() {
+    updateGSTRateAuto();
+
+    const basicCost =
+        parseFloat(document.getElementById('basicCost')?.value) || 0;
+
+    const propertyGstRate =
+        parseFloat(document.getElementById('gstRateInput')?.value) || 0;
+
+    const propertyGst = basicCost * propertyGstRate / 100;
+
+    let financedChargesTotal = 0;
+
+    document.querySelectorAll(
+        '#extraChargesContainer .extra-charge-card'
+    ).forEach(row => {
+
+        const isPartOfLoan =
+            row.querySelector('.charge-part-of-loan')?.checked ?? true;
+
+        if (!isPartOfLoan) return;
+
+        const amount = Math.max(
+            0,
+            parseFloat(row.querySelector('.charge-amount')?.value) || 0
+        );
+
+        const treatment =
+            row.querySelector('.extra-charge-gst-select')?.value || 'same';
+
+        let rate = 0;
+
+        if (treatment === 'same') {
+            rate = propertyGstRate;
+        } else if (treatment === 'custom') {
+            rate = parseFloat(
+                row.querySelector('.extra-charge-custom-gst')?.value
+            ) || 0;
+        }
+
+        rate = Math.max(0, Math.min(100, rate));
+
+        financedChargesTotal += amount * (1 + rate / 100);
+    });
+
+    return basicCost + propertyGst + financedChargesTotal;
+}
+
+function createMilestoneRow(
+    name = '',
+    date = '',
+    pct = '',
+    loanAmt = '',
+    isPartOfLoan = true,
+    ownContribution = 0
+) {
     const milestoneBody = document.getElementById('milestoneBody');
+
+    if (!milestoneBody) return null;
+
     const row = document.createElement('tr');
+
     row.innerHTML = `
-        <td><input type="text" class="milestone-name" value="${name}" placeholder="e.g. Plinth"></td>
-        <td><input type="date" class="milestone-date" value="${date}"></td>
-        <td><input type="number" class="milestone-pct" value="${pct}" placeholder="%"></td>
-        <td><input type="number" class="milestone-loan-amount" value="${loanAmt}" placeholder="₹"></td>
-        <td style="text-align: center;"><input type="checkbox" class="part-of-loan-check" ${isPartOfLoan ? 'checked' : ''}></td>
-        <td class="milestone-actions" style="overflow: visible;">
+        <td>
+            <input type="text"
+                class="milestone-name"
+                placeholder="e.g. Plinth">
+        </td>
+
+        <td>
+            <input type="date"
+                class="milestone-date">
+        </td>
+
+        <td>
+            <input type="number"
+                class="milestone-pct"
+                min="0"
+                max="100"
+                step="any"
+                placeholder="%">
+        </td>
+
+        <td>
+            <input type="number"
+                class="milestone-own-contribution"
+                min="0"
+                step="any"
+                value="0"
+                placeholder="₹"
+                aria-label="Own contribution amount">
+        </td>
+
+        <td>
+            <input type="number"
+                class="milestone-loan-amount"
+                min="0"
+                step="any"
+                placeholder="₹"
+                aria-label="Milestone loan amount">
+        </td>
+
+        <td style="text-align:center;">
+            <input type="checkbox"
+                class="part-of-loan-check">
+        </td>
+
+        <td class="milestone-actions" style="overflow:visible;">
             <button type="button" class="btn-dots">⋮</button>
-            <div class="action-menu" style="display: none;">
-                <button type="button" class="btn-duplicate">Duplicate</button>
-                <button type="button" class="btn-menu-delete">Delete</button>
+
+            <div class="action-menu" style="display:none;">
+                <button type="button" class="btn-duplicate">
+                    Duplicate
+                </button>
+
+                <button type="button" class="btn-menu-delete">
+                    Delete
+                </button>
             </div>
         </td>
     `;
 
-    const dotsBtn = row.querySelector('.btn-dots');
-    const menu = row.querySelector('.action-menu');
+    const nameInput = row.querySelector('.milestone-name');
+    const dateInput = row.querySelector('.milestone-date');
     const pctInput = row.querySelector('.milestone-pct');
+    const ownInput = row.querySelector('.milestone-own-contribution');
     const loanAmtInput = row.querySelector('.milestone-loan-amount');
     const checkInput = row.querySelector('.part-of-loan-check');
+
+    const dotsBtn = row.querySelector('.btn-dots');
+    const menu = row.querySelector('.action-menu');
+
+    // Restore existing milestone values.
+    nameInput.value = name;
+    dateInput.value = date;
+    pctInput.value = pct;
+    ownInput.value = ownContribution ?? 0;
+    loanAmtInput.value = loanAmt;
+    checkInput.checked = isPartOfLoan;
+
+    // Preserve previously saved loan amounts.
+    // We cannot yet distinguish saved automatic values
+    // from saved manual values.
+    loanAmtInput.dataset.manual =
+        loanAmt !== '' && loanAmt !== null && loanAmt !== undefined ?
+        'true' :
+        'false';
+
+    function getMilestoneValue() {
+        const percentage = Math.max(
+            0,
+            parseFloat(pctInput.value) || 0
+        );
+
+        return getLoanEligiblePropertyCost() * percentage / 100;
+    }
 
     function updateMilestoneLoanAmount() {
         if (!checkInput.checked) {
             loanAmtInput.value = 0;
             loanAmtInput.disabled = true;
-        } else {
-            loanAmtInput.disabled = false;
-            const pct = parseFloat(pctInput.value) || 0;
-            const totalCost = getTotalPropertyCostValue();
-
-            if (pct > 0 && totalCost > 0 && !loanAmtInput.dataset.manual) {
-                const newValue = Math.round((pct / 100) * totalCost);
-                loanAmtInput.value = newValue;
-            }
+            return;
         }
+
+        loanAmtInput.disabled = false;
+
+        // Never overwrite manually entered loan amounts.
+        if (loanAmtInput.dataset.manual === 'true') {
+            return;
+        }
+
+        const milestoneValue = getMilestoneValue();
+
+        const contribution = Math.max(
+            0,
+            parseFloat(ownInput.value) || 0
+        );
+
+        const calculatedLoanAmount = Math.max(
+            0,
+            milestoneValue - contribution
+        );
+
+        loanAmtInput.value =
+            Math.round(calculatedLoanAmount * 100) / 100;
     }
+
+    // Changing milestone percentage.
     pctInput.addEventListener('input', () => {
-        loanAmtInput.dataset.manual = '';
         updateMilestoneLoanAmount();
         runCalculation();
     });
 
+    // Changing own contribution.
+    ownInput.addEventListener('input', () => {
+        updateMilestoneLoanAmount();
+        runCalculation();
+    });
+
+    // Changing Part of Loan selection.
     checkInput.addEventListener('change', () => {
         updateMilestoneLoanAmount();
         runCalculation();
     });
 
+    // Manual loan amount override.
     loanAmtInput.addEventListener('input', () => {
         loanAmtInput.dataset.manual = 'true';
         runCalculation();
     });
 
+    // Allow future recalculation of automatic milestones.
+    row.refreshMilestoneAmount = updateMilestoneLoanAmount;
+
+    // Existing action menu behaviour.
     dotsBtn.addEventListener('click', (e) => {
         e.stopPropagation();
+
         document.querySelectorAll('.action-menu').forEach(m => {
-            if (m !== menu) m.style.display = 'none';
+            if (m !== menu) {
+                m.style.display = 'none';
+            }
         });
-        menu.style.display = (menu.style.display === 'block') ? 'none' : 'block';
+
+        menu.style.display =
+            menu.style.display === 'block' ? 'none' : 'block';
     });
 
     row.querySelector('.btn-menu-delete').addEventListener('click', () => {
@@ -1112,26 +1280,29 @@ function createMilestoneRow(name = '', date = '', pct = '', loanAmt = '', isPart
     });
 
     row.querySelector('.btn-duplicate').addEventListener('click', () => {
-        const newRow = createMilestoneRow(
-            row.querySelector('.milestone-name').value,
-            row.querySelector('.milestone-date').value,
+        createMilestoneRow(
+            nameInput.value,
+            dateInput.value,
             pctInput.value,
             loanAmtInput.value,
-            checkInput.checked
+            checkInput.checked,
+            ownInput.value
         );
-        milestoneBody.appendChild(newRow);
+
         menu.style.display = 'none';
         runCalculation();
     });
 
     row.addEventListener('input', runCalculation);
+
     milestoneBody.appendChild(row);
+
+    updateMilestoneLoanAmount();
+
     return row;
 }
 
 // --- UPGRADED ACTUAL TRANSACTION LEDGER ENGINE ---
-
-// State tracker for history collapse
 let isHistoryCollapsed = false;
 
 function toggleHistoryCollapse() {
@@ -2080,11 +2251,21 @@ async function saveCalculatorDataToSupabase() {
     const milestoneRows = document.querySelectorAll('#milestoneBody tr');
     const milestonesPayload = Array.from(milestoneRows).map((row, index) => ({
         profile_id: profileId,
+
         milestone_name: row.querySelector('.milestone-name')?.value || '',
+
         milestone_date: row.querySelector('.milestone-date')?.value || null,
+
         milestone_pct: parseFloat(row.querySelector('.milestone-pct')?.value) || 0,
+
+        own_contribution: parseFloat(
+            row.querySelector('.milestone-own-contribution')?.value
+        ) || 0,
+
         loan_amount: parseFloat(row.querySelector('.milestone-loan-amount')?.value) || 0,
+
         is_part_of_loan: row.querySelector('.part-of-loan-check')?.checked ?? true,
+
         sort_order: index
     }));
 
@@ -2110,26 +2291,23 @@ async function saveCalculatorDataToSupabase() {
 
     const chargeRows = document.querySelectorAll('#extraChargesContainer .extra-charge-card');
     const chargesPayload = Array.from(chargeRows).map((row, index) => ({
-    profile_id: profileId,
+        profile_id: profileId,
 
-    charge_name: row.querySelector('.charge-name')?.value || '',
-    charge_amount: parseFloat(row.querySelector('.charge-amount')?.value) || 0,
+        charge_name: row.querySelector('.charge-name')?.value || '',
+        charge_amount: parseFloat(row.querySelector('.charge-amount')?.value) || 0,
 
-    gst_treatment:
-        row.querySelector('.extra-charge-gst-select')?.value || 'same',
+        gst_treatment: row.querySelector('.extra-charge-gst-select')?.value || 'same',
 
-    custom_gst_rate:
-        row.querySelector('.extra-charge-gst-select')?.value === 'custom'
-            ? (parseFloat(row.querySelector('.extra-charge-custom-gst')?.value) || 0)
-            : null,
+        custom_gst_rate: row.querySelector('.extra-charge-gst-select')?.value === 'custom' ?
+            (parseFloat(row.querySelector('.extra-charge-custom-gst')?.value) || 0) :
+            null,
 
-    is_part_of_loan:
-        row.querySelector('.charge-part-of-loan')?.checked ?? true,
+        is_part_of_loan: row.querySelector('.charge-part-of-loan')?.checked ?? true,
 
-    add_to_cost: true,
-    sort_order: index,
-    updated_at: new Date().toISOString()
-})).filter(c => c.charge_name || c.charge_amount > 0);
+        add_to_cost: true,
+        sort_order: index,
+        updated_at: new Date().toISOString()
+    })).filter(c => c.charge_name || c.charge_amount > 0);
 
     if (chargesPayload.length > 0) {
         const {
@@ -2325,28 +2503,28 @@ async function loadCalculatorDataFromSupabase() {
     if (metroToggle && profile.is_metro !== null && profile.is_metro !== undefined) {
         metroToggle.checked = profile.is_metro;
     }
-// Restore GST rate and normalize the manual override status.
-const gstRateInput = document.getElementById('gstRateInput');
+    // Restore GST rate and normalize the manual override status.
+    const gstRateInput = document.getElementById('gstRateInput');
 
-if (gstRateInput) {
-    const savedRate = Number(gstRateInput.value);
-    const suggestedRate = getSuggestedGSTRate();
+    if (gstRateInput) {
+        const savedRate = Number(gstRateInput.value);
+        const suggestedRate = getSuggestedGSTRate();
 
-    const isDifferent =
-        Number.isFinite(savedRate) &&
-        Math.abs(savedRate - suggestedRate) >= 0.000001;
+        const isDifferent =
+            Number.isFinite(savedRate) &&
+            Math.abs(savedRate - suggestedRate) >= 0.000001;
 
-    const isManual =
-        profile.gst_manual_override === true && isDifferent;
+        const isManual =
+            profile.gst_manual_override === true && isDifferent;
 
-    gstRateInput.dataset.manual = isManual ? 'true' : 'false';
+        gstRateInput.dataset.manual = isManual ? 'true' : 'false';
 
-    if (!isManual) {
-        gstRateInput.value = suggestedRate;
+        if (!isManual) {
+            gstRateInput.value = suggestedRate;
+        }
+
+        updateGSTOverrideUI();
     }
-
-    updateGSTOverrideUI();
-}
 
     if (profile.moro_type) {
         const radio = document.querySelector(`input[name="moroType"][value="${profile.moro_type}"]`);
@@ -2378,20 +2556,20 @@ if (gstRateInput) {
         if (container) {
             container.innerHTML = '';
             charges.forEach(c => {
-    const row = createRow(
-        c.charge_name,
-        c.charge_amount,
-        false,
-        c.gst_treatment ?? 'same',
-        c.custom_gst_rate ?? '',
-        c.is_part_of_loan ?? true
-    );
+                const row = createRow(
+                    c.charge_name,
+                    c.charge_amount,
+                    false,
+                    c.gst_treatment ?? 'same',
+                    c.custom_gst_rate ?? '',
+                    c.is_part_of_loan ?? true
+                );
 
-    container.appendChild(row);
-});
+                container.appendChild(row);
+            });
         }
     }
-refreshExtraChargeDisplays();
+    refreshExtraChargeDisplays();
     // 2. Load Milestones
     const {
         data: milestones,
@@ -2416,7 +2594,8 @@ refreshExtraChargeDisplays();
                     m.milestone_date,
                     m.milestone_pct,
                     m.loan_amount,
-                    m.is_part_of_loan
+                    m.is_part_of_loan,
+                    m.own_contribution ?? 0
                 );
             });
         }
