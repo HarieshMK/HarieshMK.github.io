@@ -11,6 +11,25 @@ permalink: /calculators/clhl/
     <div style="font-size: 0.85rem; color: #64748b; margin-top: 5px;">Fetching your saved numbers from the cloud</div>
 </div>
 
+<!-- MULTI-PROPERTY SWITCHER BAR -->
+<div class="clhl-property-bar-wrap" id="propertySwitcherBar">
+    <div class="clhl-property-tabs-scroll" id="propertyTabsScroll" role="tablist" aria-label="Properties">
+        <!-- Tabs rendered dynamically -->
+    </div>
+
+    <div class="clhl-property-bar-actions">
+        <button type="button" id="addPropertyTabBtn" class="clhl-prop-add-btn" title="Add another property">
+            + Add Property
+        </button>
+        <button type="button" id="scrollPropsLeftBtn" class="clhl-prop-arrow-btn" title="Scroll left" aria-label="Scroll properties left">
+            &#8592;
+        </button>
+        <button type="button" id="scrollPropsRightBtn" class="clhl-prop-arrow-btn" title="Scroll right" aria-label="Scroll properties right">
+            &#8594;
+        </button>
+    </div>
+</div>
+
 <!-- TOP ROW: WRAPPED PROPERLY IN A FLEX CONTAINER -->
 <div class="calculator-container">
 
@@ -475,6 +494,108 @@ permalink: /calculators/clhl/
 <script src="/assets/js/clhl-calculator.js"></script>
 
 <style>
+
+    .clhl-property-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 auto 16px auto;
+    padding: 8px 10px;
+    background: var(--bg-surface, #ffffff);
+    border: 1.5px solid var(--border-base, #e2e8f0);
+    border-radius: 12px;
+}
+
+.clhl-property-tabs-scroll {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scroll-behavior: smooth;
+    padding-bottom: 2px;
+}
+
+.clhl-prop-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border-base, #cbd5e1);
+    background: var(--bg-offset, #f8fafc);
+    color: var(--text-primary, #1e293b);
+    font-weight: 600;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.clhl-prop-tab.is-active {
+    background: #1e293b;
+    color: #ffffff;
+    border-color: #1e293b;
+}
+
+.clhl-prop-tab-rename,
+.clhl-prop-tab-close {
+    background: transparent;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    padding: 0 2px;
+    font-size: 0.8rem;
+    opacity: 0.75;
+}
+
+.clhl-prop-tab-rename:hover,
+.clhl-prop-tab-close:hover {
+    opacity: 1;
+}
+
+.clhl-property-bar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.clhl-prop-add-btn {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #1e293b;
+    background: #ffffff;
+    color: #1e293b;
+    font-weight: 600;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.clhl-prop-add-btn:hover {
+    background: #f1f5f9;
+}
+
+.clhl-prop-arrow-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--border-base, #cbd5e1);
+    background: var(--bg-offset, #f8fafc);
+    color: var(--text-primary, #1e293b);
+    font-size: 1rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.clhl-prop-arrow-btn:hover {
+    background: #e2e8f0;
+}
     /* --------------------------------------------------------------------------
    1. GLOBAL & CONTAINER LAYOUTS
   -------------------------------------------------------------------------- */
