@@ -2668,7 +2668,9 @@ async function loadCalculatorDataFromSupabase() {
     runCalculation();
     runActualLedgerCalculation();
     hideLoader();
-
+    if (typeof syncSupabaseLoadedIntoActiveProperty === 'function') {
+        syncSupabaseLoadedIntoActiveProperty();
+    }
     if (typeof saveStateToUndoStack === 'function') {
         saveStateToUndoStack();
     }
@@ -2679,4 +2681,351 @@ function hideLoader() {
     loaders.forEach(loader => {
         loader.style.display = 'none';
     });
+
 }
+// --- MULTI-PROPERTY INDEPENDENT TRACKER ---
+const CLHL_MULTI_STORAGE_KEY = 'clhl_multi_properties_v1';
+let clhlPropertiesState = {
+    activeId: 'prop_1',
+    counter: 1,
+    items: {}
+};
+let isHydratingProperty = false;
+
+function persistActivePropertySnapshot() {
+    if (isHydratingProperty) return;
+    if (!clhlPropertiesState.activeId) return;
+    clhlPropertiesState.items[clhlPropertiesState.activeId] =
+        captureCurrentPropertySnapshot(clhlPropertiesState.activeId);
+    persistMultiPropertyLocal();
+}
+
+function syncSupabaseLoadedIntoActiveProperty() {
+    const activeId = clhlPropertiesState.activeId || 'prop_1';
+    const existingName = clhlPropertiesState.items[activeId]?.name || 'Property 1';
+    clhlPropertiesState.activeId = activeId;
+    clhlPropertiesState.items[activeId] =
+        captureCurrentPropertySnapshot(activeId, existingName);
+    persistMultiPropertyLocal();
+    renderPropertyTabs();
+}
+
+function captureCurrentPropertySnapshot(propId, customName) {
+    const existing = clhlPropertiesState.items[propId] || {};
+    const moroChecked = document.querySelector('input[name="moroType"]:checked')?.value || 'milestone';
+    const strategyChecked = document.querySelector('input[name="partPaymentStrategy"]:checked')?.value || 'tenure';
+
+    const extraCharges = Array.from(document.querySelectorAll('#extraChargesContainer .extra-charge-card')).map(row => ({
+        name: row.querySelector('.charge-name')?.value || '',
+        amount: row.querySelector('.charge-amount')?.value || '',
+        gstTreatment: row.querySelector('.extra-charge-gst-select')?.value || 'same',
+        customGstRate: row.querySelector('.extra-charge-custom-gst')?.value || '',
+        isPartOfLoan: row.querySelector('.charge-part-of-loan')?.checked ?? true
+    }));
+
+    const milestones = Array.from(document.querySelectorAll('#milestoneBody tr')).map(row => ({
+        name: row.querySelector('.milestone-name')?.value || '',
+        date: row.querySelector('.milestone-date')?.value || '',
+        pct: row.querySelector('.milestone-pct')?.value || '',
+        ownContribution: row.querySelector('.milestone-own-contribution')?.value || '0',
+        loanAmount: row.querySelector('.milestone-loan-amount')?.value || '',
+        isPartOfLoan: row.querySelector('.part-of-loan-check')?.checked ?? true,
+        isManual: row.querySelector('.milestone-loan-amount')?.dataset.manual === 'true'
+    }));
+
+    const transactions = Array.from(document.querySelectorAll('#transactionBody tr')).map(row => ({
+        date: row.querySelector('.trans-date')?.value || '',
+        transType: row.querySelector('.trans-type')?.value || 'EMI payment',
+        rate: row.querySelector('.trans-rate')?.value || '',
+        amount: row.querySelector('.trans-amount')?.value || ''
+    }));
+
+    return {
+        id: propId,
+        name: customName || existing.name || 'Property 1',
+        supabaseProfileId: existing.supabaseProfileId || null,
+        fields: {
+            superArea: document.getElementById('superArea')?.value ?? '',
+            carpetArea: document.getElementById('carpetArea')?.value ?? '',
+            pricePerSqft: document.getElementById('pricePerSqft')?.value ?? '',
+            basicCost: document.getElementById('basicCost')?.value ?? '',
+            basicCostManual: document.getElementById('basicCost')?.dataset.manual === 'true',
+            isMetro: document.getElementById('isMetroToggle')?.checked ?? false,
+            gstRateInput: document.getElementById('gstRateInput')?.value ?? '5',
+            gstManual: document.getElementById('gstRateInput')?.dataset.manual === 'true',
+            loanAmount: document.getElementById('loanAmount')?.value ?? '',
+            loanAmountManual: document.getElementById('loanAmount')?.dataset.manual === 'true',
+            interestRate: document.getElementById('interestRate')?.value ?? '',
+            tenureYears: document.getElementById('tenureYears')?.value ?? '',
+            loanStartDate: document.getElementById('loanStartDate')?.value ?? '',
+            emiStartDate: document.getElementById('emiStartDate')?.value ?? '',
+            moroType: moroChecked,
+            customMoroMonths: document.getElementById('customMoroMonths')?.value ?? '',
+            partPaymentStrategy: strategyChecked
+        },
+        extraCharges,
+        milestones,
+        transactions,
+        plannedEmis: { ...(window.loadedPlannedEmis || {}) }
+    };
+}
+
+function applyPropertySnapshotToDOM(prop) {
+    if (!prop) return;
+    isHydratingProperty = true;
+
+    try {
+        const f = prop.fields || {};
+        const setVal = (id, v) => {
+            const el = document.getElementById(id);
+            if (el) el.value = v ?? '';
+        };
+
+        setVal('superArea', f.superArea);
+        setVal('carpetArea', f.carpetArea);
+        setVal('pricePerSqft', f.pricePerSqft);
+
+        const basicEl = document.getElementById('basicCost');
+        if (basicEl) {
+            basicEl.dataset.manual = f.basicCostManual ? 'true' : 'false';
+            basicEl.value = f.basicCost ?? '';
+        }
+
+        const metroEl = document.getElementById('isMetroToggle');
+        if (metroEl) metroEl.checked = Boolean(f.isMetro);
+
+        const gstEl = document.getElementById('gstRateInput');
+        if (gstEl) {
+            gstEl.dataset.manual = f.gstManual ? 'true' : 'false';
+            gstEl.value = f.gstRateInput ?? '5';
+        }
+
+        const loanEl = document.getElementById('loanAmount');
+        if (loanEl) {
+            loanEl.dataset.manual = f.loanAmountManual ? 'true' : 'false';
+            loanEl.value = f.loanAmount ?? '';
+        }
+
+        setVal('interestRate', f.interestRate);
+        setVal('tenureYears', f.tenureYears);
+        setVal('loanStartDate', f.loanStartDate);
+        setVal('emiStartDate', f.emiStartDate);
+        setVal('customMoroMonths', f.customMoroMonths);
+
+        if (f.moroType) {
+            const mRadio = document.querySelector(`input[name="moroType"][value="${f.moroType}"]`);
+            if (mRadio) mRadio.checked = true;
+        }
+        if (f.partPaymentStrategy) {
+            const pRadio = document.querySelector(`input[name="partPaymentStrategy"][value="${f.partPaymentStrategy}"]`);
+            if (pRadio) pRadio.checked = true;
+        }
+
+        const chargesContainer = document.getElementById('extraChargesContainer');
+        if (chargesContainer) {
+            chargesContainer.innerHTML = '';
+            (prop.extraCharges || []).forEach(c => {
+                chargesContainer.appendChild(
+                    createRow(c.name, c.amount, false, c.gstTreatment, c.customGstRate, c.isPartOfLoan)
+                );
+            });
+        }
+
+        const milestoneBody = document.getElementById('milestoneBody');
+        if (milestoneBody) {
+            milestoneBody.innerHTML = '';
+            (prop.milestones || []).forEach(m => {
+                createMilestoneRow(
+                    m.name, m.date, m.pct, m.loanAmount,
+                    m.isPartOfLoan, m.ownContribution, m.isManual
+                );
+            });
+        }
+
+        const txBody = document.getElementById('transactionBody');
+        if (txBody) {
+            txBody.innerHTML = '';
+            (prop.transactions || []).forEach(t => {
+                addRow(t.date, t.transType, t.rate, t.amount, true);
+            });
+        }
+
+        window.loadedPlannedEmis = { ...(prop.plannedEmis || {}) };
+        undoStack = [];
+        lockedFullEmi = 0;
+        fullEmiLockedMonth = null;
+        window.baselineLockedEmi = undefined;
+        updateUndoButtonUI();
+
+        const planBody = document.getElementById('loanPlanBody');
+        if (planBody) planBody.innerHTML = '';
+
+        if (typeof handleMoratoriumUI === 'function') handleMoratoriumUI();
+        updateBasicCostOverrideUI();
+        updateGSTOverrideUI();
+        calculateTotalPropertyCost();
+        refreshExtraChargeDisplays();
+        runActualLedgerCalculation();
+        runCalculation();
+    } finally {
+        isHydratingProperty = false;
+    }
+}
+
+function persistMultiPropertyLocal() {
+    try {
+        localStorage.setItem(CLHL_MULTI_STORAGE_KEY, JSON.stringify(clhlPropertiesState));
+    } catch (e) {
+        console.warn('Could not persist multi-property state locally:', e);
+    }
+}
+
+function renderPropertyTabs() {
+    const scrollEl = document.getElementById('propertyTabsScroll');
+    if (!scrollEl) return;
+
+    scrollEl.innerHTML = '';
+    const orderedIds = Object.keys(clhlPropertiesState.items);
+
+    orderedIds.forEach(propId => {
+        const prop = clhlPropertiesState.items[propId];
+        const tabBtn = document.createElement('div');
+        tabBtn.className = `clhl-prop-tab ${propId === clhlPropertiesState.activeId ? 'is-active' : ''}`;
+        tabBtn.setAttribute('role', 'tab');
+        tabBtn.setAttribute('aria-selected', String(propId === clhlPropertiesState.activeId));
+
+        const labelSpan = document.createElement('span');
+        labelSpan.textContent = prop.name;
+        labelSpan.addEventListener('click', () => switchToProperty(propId));
+
+        const renameBtn = document.createElement('button');
+        renameBtn.type = 'button';
+        renameBtn.className = 'clhl-prop-tab-rename';
+        renameBtn.title = 'Rename property';
+        renameBtn.textContent = '✎';
+        renameBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const updated = prompt('Enter property name:', prop.name);
+            if (updated && updated.trim()) {
+                prop.name = updated.trim();
+                persistMultiPropertyLocal();
+                renderPropertyTabs();
+            }
+        });
+
+        tabBtn.appendChild(labelSpan);
+        tabBtn.appendChild(renameBtn);
+
+        if (orderedIds.length > 1) {
+            const closeBtn = document.createElement('button');
+            closeBtn.type = 'button';
+            closeBtn.className = 'clhl-prop-tab-close';
+            closeBtn.title = 'Remove property';
+            closeBtn.textContent = '×';
+            closeBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (!confirm(`Remove "${prop.name}"?`)) return;
+                delete clhlPropertiesState.items[propId];
+                if (clhlPropertiesState.activeId === propId) {
+                    const nextId = Object.keys(clhlPropertiesState.items)[0];
+                    clhlPropertiesState.activeId = nextId;
+                    applyPropertySnapshotToDOM(clhlPropertiesState.items[nextId]);
+                }
+                persistMultiPropertyLocal();
+                renderPropertyTabs();
+            });
+            tabBtn.appendChild(closeBtn);
+        }
+
+        scrollEl.appendChild(tabBtn);
+    });
+}
+
+function switchToProperty(targetId) {
+    if (!targetId || targetId === clhlPropertiesState.activeId) return;
+    if (isHydratingProperty) return;
+
+    const currentId = clhlPropertiesState.activeId;
+    clhlPropertiesState.items[currentId] = captureCurrentPropertySnapshot(currentId);
+
+    clhlPropertiesState.activeId = targetId;
+    persistMultiPropertyLocal();
+    renderPropertyTabs();
+    applyPropertySnapshotToDOM(clhlPropertiesState.items[targetId]);
+}
+
+function addNewPropertyTab() {
+    const currentId = clhlPropertiesState.activeId;
+    clhlPropertiesState.items[currentId] = captureCurrentPropertySnapshot(currentId);
+
+    clhlPropertiesState.counter += 1;
+    const newId = `prop_${Date.now()}_${clhlPropertiesState.counter}`;
+    const defaultName = `Property ${Object.keys(clhlPropertiesState.items).length + 1}`;
+
+    clhlPropertiesState.items[newId] = {
+        id: newId,
+        name: defaultName,
+        supabaseProfileId: null,
+        fields: {
+            gstRateInput: '5',
+            moroType: 'milestone',
+            partPaymentStrategy: 'tenure'
+        },
+        extraCharges: [],
+        milestones: [],
+        transactions: [],
+        plannedEmis: {}
+    };
+
+    clhlPropertiesState.activeId = newId;
+    persistMultiPropertyLocal();
+    renderPropertyTabs();
+    applyPropertySnapshotToDOM(clhlPropertiesState.items[newId]);
+}
+
+function initMultiPropertyManager() {
+    try {
+        const raw = localStorage.getItem(CLHL_MULTI_STORAGE_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.items && Object.keys(parsed.items).length > 0) {
+                clhlPropertiesState = parsed;
+                renderPropertyTabs();
+                applyPropertySnapshotToDOM(clhlPropertiesState.items[clhlPropertiesState.activeId]);
+            }
+        }
+    } catch (e) {
+        console.warn('Could not load saved multi-property state:', e);
+    }
+
+    if (!clhlPropertiesState.items || Object.keys(clhlPropertiesState.items).length === 0) {
+        clhlPropertiesState.items.prop_1 = captureCurrentPropertySnapshot('prop_1', 'Property 1');
+        clhlPropertiesState.activeId = 'prop_1';
+        persistMultiPropertyLocal();
+    }
+
+    renderPropertyTabs();
+
+    document.getElementById('addPropertyTabBtn')?.addEventListener('click', addNewPropertyTab);
+
+    const scrollTrack = document.getElementById('propertyTabsScroll');
+    document.getElementById('scrollPropsLeftBtn')?.addEventListener('click', () => {
+        scrollTrack?.scrollBy({ left: -240, behavior: 'smooth' });
+    });
+    document.getElementById('scrollPropsRightBtn')?.addEventListener('click', () => {
+        scrollTrack?.scrollBy({ left: 240, behavior: 'smooth' });
+    });
+
+    ['input', 'change'].forEach(evtName => {
+        document.addEventListener(evtName, (e) => {
+            if (isHydratingProperty) return;
+            if (e.target && e.target.matches('input, select, textarea')) {
+                persistActivePropertySnapshot();
+            }
+        });
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(initMultiPropertyManager, 150);
+});
